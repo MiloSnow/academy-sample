@@ -1,0 +1,24 @@
+/* Program settings. Change the name here and it updates everywhere. */
+window.COURSE_CONFIG = {
+  programName: "Corporate Trainer Certification",
+  orgName: "Academy for Training and Development",   // the academy that offers the program (never abbreviate it: "ATD" is the Association for Talent Development)
+  programTagline: "A self-paced certification for corporate trainers, leaders and coaches",
+  credentialName: "Certified Corporate Trainer",
+  certIdPrefix: "CCT",
+  certPackage: 1,          // which build issues the IDs: 1 = direct sales; each client company gets its own number (tools/certid.py package)
+  certKey: "",  // program key for certification IDs; the website uses the same key to read them
+  version: "0.14.0 (full program preview)",
+  passMark: 80,            // percent, module quizzes and certification exam
+  quizAttempts: 3,
+  examAttempts: 3,        // certification exam: first attempt plus 2 retakes
+  examWaitMinutes: 60,    // minutes between certification exam attempts
+  examRemediation: "all",  // after failing every attempt: "weak" = retake quizzes for areas under the pass mark, "all" = retake every module quiz
+  certValidYears: 2,
+  weights: { quiz: 25, assignment: 20, capstone: 25, exam: 30 },
+  reviewer: false,         // reviewer / presenter edition (EDITION=reviewer at build): everything unlocked, answers shown, no real certificates
+  sample: true,           // free sample edition (EDITION=sample at build): first sampleOpen modules open, the rest previewed
+  sampleOpen: 3,
+  fullCourseUrl: "",       // where "Get the full course" goes (the Academy site's enrollment page, once it exists)
+  lockSequence: true,      // learners unlock lessons in order; add ?review=1 to the URL to browse freely
+  storageKey: "ctc-sample-state-v1"
+};
