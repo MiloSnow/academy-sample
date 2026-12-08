@@ -151,7 +151,7 @@ That's the map. Let's get started.`
 </ol>`
       },
       apply: {
-        prompt: "Look at your calendar. When will you work on this program each week, and how much time will you set aside? Programs like this take most people 4 to 8 weeks at 2 to 4 hours per week.",
+        prompt: "Look at your calendar. When will you work on this program each week, and how much time will you set aside? The program takes about 25 hours in total. At 3 to 4 hours a week, most people finish in 6 to 8 weeks.",
         placeholder: "I will study on... for... hours, and I plan to finish by..."
       },
       check: [
