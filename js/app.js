@@ -441,8 +441,36 @@
     return CertID.make({ prefix: CFG.certIdPrefix, key: CFG.certKey, pkg: CFG.certPackage, year: +date.slice(0, 4), month: +date.slice(5, 7) });
   }
 
+  function certDate(iso) {
+    var M = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    var d = String(iso || "").split("-");
+    return d.length === 3 ? M[+d[1] - 1] + " " + (+d[2]) + ", " + d[0] : String(iso || "");
+  }
+  function certSeal() {
+    var ring = (CFG.credentialName || "").toUpperCase() + " • " + (CFG.certValidYears || 2) + "-YEAR CREDENTIAL • ";
+    return '<svg class="cert-seal" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><defs><path id="sealRing" d="M100,100 m-72,0 a72,72 0 1,1 144,0 a72,72 0 1,1 -144,0"/><linearGradient id="sealTeal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14897f"/><stop offset="1" stop-color="#0b4f4c"/></linearGradient></defs>' +
+      '<circle cx="100" cy="100" r="98" fill="#e0b54a"/><circle cx="100" cy="100" r="92" fill="#fff"/><circle cx="100" cy="100" r="88" fill="url(#sealTeal)"/><circle cx="100" cy="100" r="56" fill="#fff"/><circle cx="100" cy="100" r="51" fill="none" stroke="#e0b54a" stroke-width="2"/>' +
+      '<text font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#fff"><textPath href="#sealRing" startOffset="0" textLength="446" lengthAdjust="spacing">' + esc(ring) + '</textPath></text>' +
+      '<text x="100" y="98" text-anchor="middle" font-family="Georgia, serif" font-size="34" font-weight="700" fill="#0b4f4c">' + esc(CFG.certIdPrefix || "") + '</text><text x="100" y="120" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="700" letter-spacing="2" fill="#b0892f">CERTIFIED</text></svg>';
+  }
   function certHtml(c, sample) {
-    return '<div class="certificate' + (sample ? " sample" : "") + '"><div class="cert-in">' + document.querySelector(".brand-mark").outerHTML.replace('class="brand-mark"', 'class="cert-logo"') + '<p class="cert-org">' + esc(CFG.orgName) + '</p><p class="cert-small">This certifies that</p><p class="cert-name">' + esc(c.name) + '</p><p class="cert-small">has completed every requirement of the ' + esc(CFG.programName) + ' program and is awarded the credential</p><p class="cert-title">' + esc(CFG.credentialName) + '</p><div class="cert-meta"><div><span>Certification ID</span><b>' + esc(c.id) + '</b></div><div><span>Issued</span><b>' + esc(c.issued) + '</b></div><div><span>Valid through</span><b>' + esc(c.exp) + '</b></div></div><p class="cert-foot">Aligned with the Talent Development Capability Model of the Association for Talent Development</p></div>' + (sample ? '<div class="watermark">SAMPLE</div>' : "") + "</div>";
+    var logo = document.querySelector(".brand-mark").outerHTML.replace('class="brand-mark"', 'class="cert-logo"');
+    return '<div class="certificate' + (sample ? " sample" : "") + '"><div class="cert-in">' +
+      '<div class="cert-band"></div>' +
+      '<div class="cert-body">' + certSeal() +
+      '<p class="cert-title">' + esc(CFG.credentialName) + '</p>' +
+      '<p class="cert-small">is presented by the ' + esc(CFG.orgName) + ' to</p>' +
+      '<p class="cert-name">' + esc(c.name) + '</p>' +
+      '<p class="cert-desc">for successfully completing every requirement of the ' + esc(CFG.programName) + ' and demonstrating the ability to design, deliver and evaluate effective workplace training.</p>' +
+      '<div class="cert-row">' +
+        '<div class="cert-stats"><div><b>' + esc(CFG.learningHours || 25) + '</b><span>Learning hours</span></div><div><b>' + esc(CFG.lessonCount || 45) + '</b><span>Lessons</span></div><div><b>' + esc(CFG.certValidYears) + '</b><span>Years valid</span></div></div>' +
+        '<div class="cert-line"><b>' + esc(certDate(c.issued)) + '</b><span>Date of issue</span></div>' +
+        '<div class="cert-line cert-sign"><b class="sig">' + esc(CFG.signatory || "Milo") + '</b><span>' + esc(CFG.signatoryTitle || "Founder and Program Director") + '</span></div>' +
+      '</div>' +
+      '<div class="cert-meta"><div><span>Certification ID</span><b>' + esc(c.id) + '</b></div><div><span>Period of certification</span><b>' + esc(certDate(c.issued)) + ' to ' + esc(certDate(c.exp)) + '</b></div></div>' +
+      '</div>' +
+      '<div class="cert-foot">' + logo + '<div><b>' + esc(CFG.orgName) + '</b><span>Aligned with the Talent Development Capability Model of the Association for Talent Development. The Academy is independent and not affiliated with or endorsed by ATD. Verify this credential with the Academy using its certification ID.</span></div></div>' +
+      '</div>' + (sample ? '<div class="watermark">SAMPLE</div>' : "") + "</div>";
   }
   function makeCert(name, sample) {
     var today = new Date().toISOString().slice(0, 10), exp = (parseInt(today.slice(0, 4), 10) + CFG.certValidYears) + today.slice(4);

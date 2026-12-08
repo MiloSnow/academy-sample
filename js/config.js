@@ -7,13 +7,17 @@ window.COURSE_CONFIG = {
   certIdPrefix: "CCT",
   certPackage: 1,          // which build issues the IDs: 1 = direct sales; each client company gets its own number (tools/certid.py package)
   certKey: "",  // program key for certification IDs; the website uses the same key to read them
-  version: "0.14.5 (full program preview)",
+  version: "0.14.6 (full program preview)",
   passMark: 80,            // percent, module quizzes and certification exam
   quizAttempts: 3,
   examAttempts: 3,        // certification exam: first attempt plus 2 retakes
   examWaitMinutes: 60,    // minutes between certification exam attempts
   examRemediation: "all",  // after failing every attempt: "weak" = retake quizzes for areas under the pass mark, "all" = retake every module quiz
   certValidYears: 2,
+  learningHours: 25,      // shown on the certificate
+  lessonCount: 45,        // shown on the certificate
+  signatory: "Milo",      // name on the certificate signature line
+  signatoryTitle: "Founder and Program Director",
   weights: { quiz: 25, assignment: 20, capstone: 25, exam: 30 },
   reviewer: false,         // reviewer / presenter edition (EDITION=reviewer at build): everything unlocked, answers shown, no real certificates
   sample: true,           // free sample edition (EDITION=sample at build): first sampleOpen modules open, the rest previewed
