@@ -7,7 +7,7 @@ window.COURSE_CONFIG = {
   certIdPrefix: "CCT",
   certPackage: 1,          // which build issues the IDs: 1 = direct sales; each client company gets its own number (tools/certid.py package)
   certKey: "",  // program key for certification IDs; the website uses the same key to read them
-  version: "0.14.6 (full program preview)",
+  version: "0.14.7 (full program preview)",
   passMark: 80,            // percent, module quizzes and certification exam
   quizAttempts: 3,
   examAttempts: 3,        // certification exam: first attempt plus 2 retakes
@@ -16,7 +16,7 @@ window.COURSE_CONFIG = {
   certValidYears: 2,
   learningHours: 25,      // shown on the certificate
   lessonCount: 45,        // shown on the certificate
-  signatory: "Milo",      // name on the certificate signature line
+  signatory: "Milo Gonzalez",  // name under the signature (the cursive signature itself is SIG in app.js)
   signatoryTitle: "Founder and Program Director",
   weights: { quiz: 25, assignment: 20, capstone: 25, exam: 30 },
   reviewer: false,         // reviewer / presenter edition (EDITION=reviewer at build): everything unlocked, answers shown, no real certificates

@@ -245,7 +245,8 @@ textarea { resize: vertical; }
 .cert-stats span, .cert-line span { font-size: 1.05cqw; color: #5f6b80; margin-top: .4cqw; }
 .cert-line { display: flex; flex-direction: column; align-items: center; }
 .cert-line b { display: block; width: 100%; font-size: 1.55cqw; font-weight: 600; padding-bottom: .4cqw; border-bottom: .12cqw solid #9fb8b5; }
-.cert-sign .sig { font-family: "Segoe Script", "Brush Script MT", "Snell Roundhand", "Apple Chancery", cursive; font-weight: 400; font-size: 2.8cqw; color: #14213d; line-height: 1; }
+.cert-sign .sig { padding-bottom: .1cqw; line-height: 0; }
+.cert-sign .sig svg { height: 4.4cqw; width: auto; max-width: 100%; margin-bottom: -.6cqw; }
 .cert-meta { display: flex; gap: 2cqw; justify-content: center; margin-top: 2cqw; }
 .cert-meta div { border: .1cqw solid #d5dce4; border-radius: .6cqw; padding: .5cqw 1.4cqw; background: rgba(255,255,255,.85); }
 .cert-meta span { display: block; font-size: .9cqw; text-transform: uppercase; letter-spacing: .08em; color: #5f6b80; }
