@@ -207,6 +207,19 @@
     $app.innerHTML = h;
   }
 
+  // Closing message from the program director, shown once the certificate is issued (and in the reviewer edition).
+  var FINAL_VIDEO = "media/video/final-congratulations.mp4";
+  function congratsHtml() {
+    return '<section class="step"><h2>A message from Milo</h2><div class="video"><video controls preload="metadata" poster="' + FINAL_VIDEO.replace(".mp4", ".jpg") + '" src="' + FINAL_VIDEO + '"></video></div></section>';
+  }
+  function addCaptions(vid, src) {
+    if (!vid || !window.CAPTIONS || !window.CAPTIONS[src]) return;
+    var tr = document.createElement("track");
+    tr.kind = "captions"; tr.srclang = "en"; tr.label = "English";
+    tr.src = URL.createObjectURL(new Blob([window.CAPTIONS[src]], { type: "text/vtt" }));
+    vid.appendChild(tr);
+  }
+
   function mediaBlock(l) {
     var md = l.media, h = '<section class="step"><h2><span class="sn">3</span> Watch or listen</h2>';
     if (md.type === "video") {
@@ -492,15 +505,17 @@
     var h = '<h1>Certificate</h1><p class="lead">Your certificate is issued with a unique certification ID and is valid for ' + CFG.certValidYears + " years. </p>";
     if (SAMPLE) h += ctaHtml("Earn your certificate in the full program");
     if (REVIEWER) h += '<p class="banner">Reviewer edition: certificates are not issued here. Use the preview below to show the design.</p>';
+    if (REVIEWER) h += congratsHtml();
     h += '<ul class="reqs">' + reqs.map(function (r) { return '<li class="' + (r[1] ? "done" : "") + '">' + esc(r[0]) + "</li>"; }).join("") + "</ul>";
     if (S.cert && !REVIEWER && !SAMPLE) {
-      h += '<p class="ok">Congratulations. You are a ' + esc(CFG.credentialName) + '. Keep your certification ID: you will use it for continuing education and recertification.</p>' + certHtml(S.cert, false) + '<div class="lesson-end"><button class="btn" onclick="window.print()">Print or save as PDF</button></div>';
+      h += '<p class="ok">Congratulations. You are a ' + esc(CFG.credentialName) + '. Keep your certification ID: you will use it for continuing education and recertification.</p>' + congratsHtml() + certHtml(S.cert, false) + '<div class="lesson-end"><button class="btn" onclick="window.print()">Print or save as PDF</button></div>';
     } else if (ready) {
       h += '<div class="panel"><h2>You have met every requirement</h2><label for="certName">Your name exactly as it should appear on your certificate</label><div class="name-form"><div><input id="certName" value="' + esc(S.name) + '" autocomplete="name"><button class="btn" id="issueBtn">Issue my certificate</button></div></div><p class="muted" id="certMsg" role="status"></p></div>';
     } else {
       h += '<button class="btn btn-2" id="sampleBtn">Preview the certificate design</button><div id="certWrap"></div>';
     }
     $app.innerHTML = h;
+    addCaptions($app.querySelector(".video video"), FINAL_VIDEO);
     var sb = document.getElementById("sampleBtn");
     if (sb) sb.onclick = function () { document.getElementById("certWrap").innerHTML = certHtml(makeCert(S.name || "Learner Name", true), true) + '<button class="btn btn-2" onclick="window.print()">Print preview</button>'; };
     var ib = document.getElementById("issueBtn");
