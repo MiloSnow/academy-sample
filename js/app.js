@@ -7,6 +7,8 @@
   var params = new URLSearchParams(location.search);
   var REVIEWER = !!CFG.reviewer;   // reviewer / presenter edition: everything unlocked, answers shown, no real certificates
   var SAMPLE = !!CFG.sample;       // free sample edition: first modules open, the rest shown as previews
+  var WEBSITE = !!CFG.website;     // website edition: progress saves to the member account; the Academy issues certificates
+  var RECERT = !!CFG.recert;       // recertification refresher: current ID checked on entry, new ID issued on passing
   var REVIEW = REVIEWER || params.get("review") === "1" || !CFG.lockSequence;
   var OPEN = REVIEW || SAMPLE;     // lessons, quizzes and assignments open in any order
 
@@ -22,9 +24,18 @@
   // ---------- state ----------
   SCORM.init();
   var S = SCORM.load(CFG.storageKey) || {};
-  S.v = 1; S.l = S.l || {}; S.q = S.q || {}; S.s = S.s || {}; S.n = S.n || {}; S.sa = S.sa || null; S.cert = S.cert || null; S.c = S.c || null; S.x = S.x || null;
+  S.v = 1; S.l = S.l || {}; S.q = S.q || {}; S.s = S.s || {}; S.n = S.n || {}; S.sa = S.sa || null; S.cert = S.cert || null; S.c = S.c || null; S.x = S.x || null; S.k = S.k || {};
   if (!S.name) S.name = SCORM.learnerName() || "";
-  function save() { SCORM.save(CFG.storageKey, S); report(); }
+  function save() {
+    if (WEBSITE) { try { S._grade = grades().courseGrade; S._pct = overallProgress(); } catch (e) {} }   // summary columns for the Academy's progress list
+    SCORM.save(CFG.storageKey, S); report();
+  }
+
+  // ---------- labels (the refresher reuses the player with its own names) ----------
+  var NMOD = C.outline.length, EXAMQ = Object.keys(EXAM.draw).reduce(function (a, k) { return a + EXAM.draw[k]; }, 0), NDOM = Object.keys(EXAM.draw).length;
+  var NUMW = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+  function allModsText() { return "all " + (NUMW[NMOD] || NMOD) + " modules"; }
+  function examScope() { return "all " + (NUMW[NDOM] || NDOM) + (RECERT ? " refresher modules" : " core modules"); }
 
   // ---------- helpers ----------
   var $app = document.getElementById("app");
@@ -132,8 +143,8 @@
       h += "</li>";
     });
     var cu = capUnlocked() || SAMPLE, eu = examUnlocked() || SAMPLE;
-    h += '<li class="' + (activeModule === "capstone" ? "on " : "") + (capDone() ? "done " : "") + (cu ? "" : "locked") + '">' + (cu ? '<a href="#/capstone">' : '<span class="nav-dis">') + '<b>&#9733;</b> Capstone Practicum' + (cu ? "</a>" : "</span>") + "</li>";
-    h += '<li class="' + (activeModule === "exam" ? "on " : "") + (examPassed() ? "done " : "") + (eu ? "" : "locked") + '">' + (eu ? '<a href="#/exam">' : '<span class="nav-dis">') + '<b>&#9733;</b> Certification Exam' + (eu ? "</a>" : "</span>") + "</li>";
+    h += '<li class="' + (activeModule === "capstone" ? "on " : "") + (capDone() ? "done " : "") + (cu ? "" : "locked") + '">' + (cu ? '<a href="#/capstone">' : '<span class="nav-dis">') + '<b>&#9733;</b> ' + esc(CAP.title) + (cu ? "</a>" : "</span>") + "</li>";
+    h += '<li class="' + (activeModule === "exam" ? "on " : "") + (examPassed() ? "done " : "") + (eu ? "" : "locked") + '">' + (eu ? '<a href="#/exam">' : '<span class="nav-dis">') + '<b>&#9733;</b> ' + esc(EXAM.title) + (eu ? "</a>" : "</span>") + "</li>";
     h += '<li><a href="#/grades" class="' + (activeModule === "grades" ? "on" : "") + '">Grades</a></li>';
     h += '<li><a href="#/certificate" class="' + (activeModule === "cert" ? "on" : "") + '">Certificate</a></li>';
     h += '<li><a href="#/help" class="' + (activeModule === "help" ? "on" : "") + '">Help</a></li>';
@@ -146,27 +157,28 @@
     renderNav(null);
     var next = LESSONS.filter(function (l) { return !lessonDone(l) && lessonUnlocked(l); })[0];
     var h = '<section class="hero"><p class="eyebrow">' + esc(CFG.programTagline) + '</p><h1>' + (S.name ? "Welcome, " + esc(S.name.split(" ")[0]) : "Welcome") + '</h1>';
-    h += '<p>You are ' + overallProgress() + '% of the way to your ' + esc(CFG.credentialName) + ' credential.</p>';
+    h += '<p>You are ' + overallProgress() + '% of the way to ' + (RECERT ? "renewing " : "") + 'your ' + esc(CFG.credentialName) + ' credential.</p>';
     if (next) h += '<a class="btn" href="#/lesson/' + next.id + '">' + (Object.keys(S.l).length ? "Continue" : "Start") + ": " + next.module.number + "." + (next.index + 1) + " " + esc(next.title) + "</a>";
-    else if (!REVIEW && allModulesDone() && !capDone()) h += '<a class="btn" href="#/capstone">Continue: Capstone Practicum</a>';
-    else if (!REVIEW && capDone() && !examPassed()) h += '<a class="btn" href="#/exam">Continue: Certification Exam</a>';
+    else if (!REVIEW && allModulesDone() && !capDone()) h += '<a class="btn" href="#/capstone">Continue: ' + esc(CAP.title) + '</a>';
+    else if (!REVIEW && capDone() && !examPassed()) h += '<a class="btn" href="#/exam">Continue: ' + esc(EXAM.title) + '</a>';
     else if (!REVIEW && examPassed()) h += '<a class="btn" href="#/certificate">View your certificate</a>';
     if (!S.name) h += '<form class="name-form" id="nameForm"><label for="nm">Your name as it should appear on your certificate</label><div><input id="nm" required autocomplete="name"><button class="btn btn-2">Save</button></div></form>';
     h += '</section>';
     if (REVIEW) h += '<p class="banner">Review mode is on: every module is unlocked for browsing.</p>';
+    if (RECERT) h += recertBanner();
     if (SAMPLE) h += sampleDone() ? ctaHtml("You've finished the free sample") : '<p class="banner">Free sample: Modules 0 to ' + (CFG.sampleOpen - 1) + ' are fully open, with their videos, knowledge checks, quizzes and assignments. The rest of the program is shown as a preview.</p>';
-    h += '<h2>Core Certification Path</h2><ol class="mod-list">';
+    h += '<h2>' + (RECERT ? "Recertification Path" : "Core Certification Path") + '</h2><ol class="mod-list">';
     MODULES.forEach(function (m) {
       var u = (m.built && moduleUnlocked(m)) || (SAMPLE && m.preview), p = moduleProgress(m), done = moduleDone(m);
       var status = done ? "Complete" : (!m.built ? (m.preview ? "Full course" : "Coming soon") : (u ? (p ? "In progress" : "Not started") : "Locked"));
       h += '<li class="mod-row ' + (u ? "" : "is-locked ") + (done ? "is-done" : "") + '">';
       h += '<span class="mod-badge" aria-hidden="true">' + (done ? "&#10003;" : m.number) + '</span>';
       h += '<div class="mod-main"><h3>' + (u ? '<a href="#/module/' + m.id + '">' : "") + '<span class="sr-only">Module ' + m.number + ': </span>' + esc(m.title) + (u ? "</a>" : "") + '</h3><p>' + esc(m.summary || "") + '</p></div>';
-      h += '<div class="mod-meta"><small>' + mins(m.minutes) + (m.lessons && m.lessons.length && (m.built || m.preview) ? " &middot; " + m.lessons.length + " lessons" : "") + '</small>' + (m.built ? '<div class="bar sm"><span style="width:' + p + '%"></span></div>' : "") + '</div>';
+      h += '<div class="mod-meta"><small>' + mins(m.minutes) + (m.lessons && m.lessons.length && (m.built || m.preview) ? " &middot; " + m.lessons.length + (m.lessons.length === 1 ? " lesson" : " lessons") : "") + '</small>' + (m.built ? '<div class="bar sm"><span style="width:' + p + '%"></span></div>' : "") + '</div>';
       h += '<span class="tag ' + (done ? "tag-done" : "") + '">' + status + '</span></li>';
     });
     [["capstone", CAP.title, CAP.summary, mins(CAP.minutes), capUnlocked(), capDone(), S.c ? "Submitted" : null],
-     ["exam", EXAM.title, "60 questions across all eight core modules. Score " + CFG.passMark + "% or higher to earn your credential.", "about " + EXAM.minutes + " min", examUnlocked(), examPassed(), S.x ? "Best: " + S.x.b + "%" : null]].forEach(function (r) {
+     ["exam", EXAM.title, EXAMQ + " questions across " + examScope() + ". Score " + CFG.passMark + "% or higher to " + (RECERT ? "renew" : "earn") + " your credential.", "about " + EXAM.minutes + " min", examUnlocked(), examPassed(), S.x ? "Best: " + S.x.b + "%" : null]].forEach(function (r) {
       var status = r[5] ? (r[0] === "exam" ? "Passed" : "Submitted") : (r[4] ? (r[6] || "Not started") : (SAMPLE ? "Full course" : "Locked"));
       if (SAMPLE) r[4] = true;
       h += '<li class="mod-row ' + (r[4] ? "" : "is-locked ") + (r[5] ? "is-done" : "") + '"><span class="mod-badge" aria-hidden="true">' + (r[5] ? "&#10003;" : "&#9733;") + '</span><div class="mod-main"><h3>' + (r[4] ? '<a href="#/' + r[0] + '">' : "") + esc(r[1]) + (r[4] ? "</a>" : "") + '</h3><p>' + esc(r[2]) + '</p></div><div class="mod-meta"><small>' + r[3] + '</small></div><span class="tag ' + (r[5] ? "tag-done" : "") + '">' + status + '</span></li>';
@@ -210,7 +222,8 @@
   // Closing message from the program director, shown once the certificate is issued (and in the reviewer edition).
   var FINAL_VIDEO = "media/video/final-congratulations.mp4";
   function congratsHtml() {
-    return '<section class="step"><h2>A message from Milo</h2><div class="video"><video controls preload="metadata" poster="' + FINAL_VIDEO.replace(".mp4", ".jpg") + '" src="' + FINAL_VIDEO + '"></video></div></section>';
+    if (RECERT) return "";   // the refresher package doesn't carry the main course's closing video
+    return '<section class="step"><h2>A message from Milo</h2><div class="video"><video controls preload="metadata" poster="' + FINAL_VIDEO.replace(".mp4", ".jpg") + '" src="' + ((window.VIDEO_URLS && window.VIDEO_URLS[FINAL_VIDEO]) || FINAL_VIDEO) + '"></video></div></section>';
   }
   function addCaptions(vid, src) {
     if (!vid || !window.CAPTIONS || !window.CAPTIONS[src]) return;
@@ -223,7 +236,7 @@
   function mediaBlock(l) {
     var md = l.media, h = '<section class="step"><h2><span class="sn">3</span> Watch or listen</h2>';
     if (md.type === "video") {
-      h += '<div class="video"><video controls preload="metadata" poster="' + md.src.replace(".mp4", ".jpg") + '" src="' + md.src + '"></video></div>';
+      h += '<div class="video"><video controls preload="metadata" poster="' + md.src.replace(".mp4", ".jpg") + '" src="' + ((window.VIDEO_URLS && window.VIDEO_URLS[md.src]) || md.src) + '"></video></div>';
       h += '<details class="transcript"><summary>Read the transcript (' + md.duration + ')</summary>' + (md.transcript || md.script.split(/\n\n+/).map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("")) + "</details>";
     } else {
       h += '<div class="audio-card" data-src="' + md.src + '"><div class="audio-art" aria-hidden="true">&#9654;</div><div><strong>Narrated lesson</strong><p class="muted">Audio narration is in production.</p><audio controls preload="none" src="' + md.src + '" hidden></audio></div></div>';
@@ -265,6 +278,7 @@
     var m = l.module, num = m.number + "." + (l.index + 1);
     renderNav(m.id, l.id);
     SCORM.setLocation(l.id);
+    if (WEBSITE) S._loc = l.id;
     var h = '<p class="crumb"><a href="#/">Dashboard</a> / <a href="#/module/' + m.id + '">Module ' + m.number + "</a> / Lesson " + num + "</p>";
     h += '<h1><span class="lnum">' + num + "</span> " + esc(l.title) + '</h1><div class="meta"><span>' + l.minutes + " min</span>" + (lessonDone(l) ? '<span class="ok">Completed</span>' : "") + "</div>";
     h += '<section class="step hook"><h2><span class="sn">1</span> Think about it</h2><p class="hook-q">' + esc(l.hook) + "</p></section>";
@@ -319,6 +333,7 @@
         if (!sel) { fb.className = "fb warn"; fb.textContent = "Choose an answer first."; return; }
         var ok = +sel.value === c.answer;
         answered[qi] = true;
+        if (ok && RECERT) { S.k[l.id + ":" + qi] = Date.now(); save(); }
         fb.className = "fb " + (ok ? "good" : "bad");
         fb.innerHTML = "<strong>" + (ok ? "Correct." : "Not quite.") + "</strong> " + (ok ? "" : "The best answer is " + letter(c.answer) + ": " + esc(c.options[c.answer]) + ". ") + esc(c.explain);
         updateDone();
@@ -434,12 +449,12 @@
   function viewGrades() {
     renderNav("grades");
     var g = grades(), w = CFG.weights;
-    var h = '<h1>Grades</h1><p class="lead">Your certification grade combines four components. Assignments and the capstone count in full once submitted, because you can only submit them when they meet every rubric criterion.</p><table class="tbl"><thead><tr><th>Component</th><th>Weight</th><th>Status</th><th>Score</th></tr></thead><tbody>';
-    h += "<tr><td>Module quizzes</td><td>" + w.quiz + "%</td><td>" + g.quizTaken + " of " + g.quizTotal + " taken</td><td>" + (g.quizAvg == null ? "&ndash;" : g.quizAvg + "%") + "</td></tr>";
-    h += "<tr><td>Assignments</td><td>" + w.assignment + "%</td><td>" + g.asgDone + " of " + g.asgTotal + " submitted</td><td>" + (g.asgPct == null ? "&ndash;" : g.asgPct + "%") + "</td></tr>";
-    h += "<tr><td>Capstone practicum</td><td>" + w.capstone + "%</td><td>" + (S.c ? "Submitted " + esc(S.c.t) : (capUnlocked() ? "Open" : "Opens after Module 8")) + "</td><td>" + (S.c ? "100%" : "&ndash;") + "</td></tr>";
-    h += "<tr><td>Certification exam</td><td>" + w.exam + "%</td><td>" + (S.x ? (S.x.rem ? "Quiz review needed" : S.x.n + " of " + CFG.examAttempts + " attempts used") : (examUnlocked() ? "Open" : "Opens after the capstone")) + "</td><td>" + (g.examBest == null ? "&ndash;" : g.examBest + "%" + (g.examBest >= CFG.passMark ? " &#10003;" : "")) + "</td></tr>";
-    h += '<tr class="total"><td><strong>Final grade</strong></td><td>100%</td><td>All four components</td><td><strong>' + (g.courseGrade == null ? "&ndash;" : g.courseGrade + "%") + "</strong></td></tr></tbody></table>";
+    var h = RECERT ? '<h1>Grades</h1><p class="lead">Your renewal grade combines the practice portfolio and the recertification exam. The portfolio counts in full once submitted, because you can only submit it when it meets every rubric criterion.</p><table class="tbl"><thead><tr><th>Component</th><th>Weight</th><th>Status</th><th>Score</th></tr></thead><tbody>' : '<h1>Grades</h1><p class="lead">Your certification grade combines four components. Assignments and the capstone count in full once submitted, because you can only submit them when they meet every rubric criterion.</p><table class="tbl"><thead><tr><th>Component</th><th>Weight</th><th>Status</th><th>Score</th></tr></thead><tbody>';
+    if (!RECERT) h += "<tr><td>Module quizzes</td><td>" + w.quiz + "%</td><td>" + g.quizTaken + " of " + g.quizTotal + " taken</td><td>" + (g.quizAvg == null ? "&ndash;" : g.quizAvg + "%") + "</td></tr>";
+    if (!RECERT) h += "<tr><td>Assignments</td><td>" + w.assignment + "%</td><td>" + g.asgDone + " of " + g.asgTotal + " submitted</td><td>" + (g.asgPct == null ? "&ndash;" : g.asgPct + "%") + "</td></tr>";
+    h += "<tr><td>" + esc(CAP.title) + "</td><td>" + w.capstone + "%</td><td>" + (S.c ? "Submitted " + esc(S.c.t) : (capUnlocked() ? "Open" : "Opens after Module " + MODULES[MODULES.length - 1].number)) + "</td><td>" + (S.c ? "100%" : "&ndash;") + "</td></tr>";
+    h += "<tr><td>" + esc(EXAM.title) + "</td><td>" + w.exam + "%</td><td>" + (S.x ? (S.x.rem ? (RECERT ? "Module review needed" : "Quiz review needed") : S.x.n + " of " + CFG.examAttempts + " attempts used") : (examUnlocked() ? "Open" : "Opens after the capstone")) + "</td><td>" + (g.examBest == null ? "&ndash;" : g.examBest + "%" + (g.examBest >= CFG.passMark ? " &#10003;" : "")) + "</td></tr>";
+    h += '<tr class="total"><td><strong>Final grade</strong></td><td>100%</td><td>' + (RECERT ? "Both components" : "All four components") + '</td><td><strong>' + (g.courseGrade == null ? "&ndash;" : g.courseGrade + "%") + "</strong></td></tr></tbody></table>";
     h += "<h2>By module</h2><table class=\"tbl\"><thead><tr><th>Module</th><th>Lessons</th><th>Quiz (best)</th><th>Attempts</th><th>Assignment</th></tr></thead><tbody>";
     MODULES.forEach(function (m) {
       if (!m.built) { h += "<tr class=\"muted\"><td>" + m.number + ". " + esc(m.title) + '</td><td colspan="4">' + (m.preview ? "In the full course" : "Coming soon") + '</td></tr>'; return; }
@@ -448,6 +463,66 @@
     });
     h += "</tbody></table>";
     $app.innerHTML = h;
+  }
+
+  // ---------- recertification: current ID check, renewal window and new ID ----------
+  function mIdx(y, m) { return y * 12 + (m - 1); }
+  function mName(i) { return ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][i % 12] + " " + Math.floor(i / 12); }
+  function nowIdx() { var d = new Date(); return mIdx(d.getFullYear(), d.getMonth() + 1); }
+  // What the learner may do with an ID, today. exp = the month the credential expires (issue month + certValidYears).
+  function renewalStatus(r) {
+    if (!r.ok && WEBSITE) return { ok: false, msg: "This ID doesn't match the certificate on your Academy account. Check it against your certificate and try again. If you certified through your organization, contact the " + CFG.orgName + " and we'll add your certificate to your account." };
+    if (!r.ok) return { ok: false, msg: "This certification ID isn't valid for this course. Check it against your certificate and try again. If you certified through a different organization or directly with the " + CFG.orgName + ", renew there instead." };
+    if (CFG.recertPackage && r.pkg !== CFG.certPackage) return { ok: false, msg: "This certification ID was issued by a different organization, so this package can't renew it. Ask your learning administrator, or renew with the " + CFG.orgName + "." };
+    var issued = mIdx(r.year, r.month), exp = issued + 12 * CFG.certValidYears, now = nowIdx();
+    if (issued > now + CFG.recertBefore) return { ok: false, msg: "This certification ID isn't valid for this course." };
+    if (now < exp - CFG.recertBefore) return { ok: false, early: true, msg: "Your credential is valid until " + mName(exp) + ". Renewal opens in " + mName(exp - CFG.recertBefore) + ", " + CFG.recertBefore + " months before it expires. Come back then." };
+    if (now > exp + CFG.recertGrace) return { ok: false, lapsed: true, msg: "Your credential expired in " + mName(exp) + ", more than " + CFG.recertGrace + " months ago, so it can no longer be renewed. To become certified again, complete the full " + CFG.programName + "." };
+    // Early renewers keep their full term: the new period starts when the old one ends. Late renewers start the month they renew.
+    return { ok: true, issued: issued, exp: exp, start: Math.max(now, exp), late: now >= exp };
+  }
+  // The current credential being renewed. Packages read it from the ID with the program key; the website edition has no key,
+  // so it uses the issue month and package that the Academy's certificate registry returned when the ID was checked.
+  function rcRead() {
+    if (WEBSITE) return S.rc && S.rc.issued != null ? { ok: true, year: Math.floor(S.rc.issued / 12), month: S.rc.issued % 12 + 1, pkg: S.rc.pkg } : { ok: false };
+    return CertID.read(S.rc.id, CFG.certKey, CFG.certIdPrefix);
+  }
+  function viewGate() {
+    $nav.innerHTML = '<ul><li><a href="#/help">Help</a></li></ul>';
+    var h = '<section class="hero"><p class="eyebrow">' + esc(CFG.credentialName) + ' recertification</p><h1>Renew your certification</h1><p>Enter the certification ID from your current certificate. It looks like <b>' + esc(CFG.certIdPrefix) + '-XXXX-XXXX-XXXX</b>. This course checks it and confirms that you are inside the renewal window: from ' + CFG.recertBefore + ' months before your credential expires until ' + CFG.recertGrace + ' months after.</p></section>';
+    h += '<form class="panel" id="gateForm"><label for="gId">Your current certification ID</label><div class="name-form"><div><input id="gId" autocomplete="off" spellcheck="false" placeholder="' + esc(CFG.certIdPrefix) + '-XXXX-XXXX-XXXX" value="' + esc((S.rcTry || "")) + '"></div></div>';
+    h += '<label for="gName">Your name as it appears on your certificate</label><div class="name-form"><div><input id="gName" autocomplete="name" value="' + esc(S.name) + '"><button class="btn">Check my ID</button></div></div><p class="muted" id="gMsg" role="status" aria-live="polite"></p></form>';
+    $app.innerHTML = h;
+    document.getElementById("gateForm").onsubmit = function (e) {
+      e.preventDefault();
+      var id = document.getElementById("gId").value.trim(), n = document.getElementById("gName").value.trim(), msg = document.getElementById("gMsg");
+      if (n.split(/\s+/).length < 2) { msg.textContent = "Please enter your first and last name."; return; }
+      var btn = this.querySelector("button");
+      function done(r) {
+        btn.disabled = false;
+        var st = renewalStatus(r);
+        S.rcTry = id; save();
+        if (!st.ok) { msg.textContent = st.msg; return; }
+        var c = id.toUpperCase().replace(/O/g, "0").replace(/[IL]/g, "1").replace(/[^0-9A-Z]/g, "").slice(-12);
+        S.name = n; S.rc = { id: CFG.certIdPrefix + "-" + c.slice(0, 4) + "-" + c.slice(4, 8) + "-" + c.slice(8), issued: st.issued, exp: st.exp, pkg: r.pkg, at: new Date().toISOString().slice(0, 10) };
+        delete S.rcTry; save(); go("#/"); route();
+      }
+      // Website edition: the Academy's registry confirms the ID (window.lookupCertId, set by the site loader).
+      if (WEBSITE && window.lookupCertId) {
+        btn.disabled = true; msg.textContent = "Checking your ID…";
+        window.lookupCertId(id).then(done, function () { btn.disabled = false; msg.textContent = "We couldn't check your ID just now. Please try again in a minute."; });
+        return;
+      }
+      done(CertID.read(id, CFG.certKey, CFG.certIdPrefix));
+    };
+  }
+  function recertBanner() {
+    if (!S.rc) return "";
+    var st = renewalStatus(rcRead());
+    var t = 'Renewing <b>' + esc(S.rc.id) + '</b>, valid until ' + mName(S.rc.exp) + '. ';
+    if (st.ok) t += st.late ? "Your credential has expired, and you are in the " + CFG.recertGrace + "-month grace period. Complete the renewal by " + mName(S.rc.exp + CFG.recertGrace) + "." : "Renew by " + mName(S.rc.exp + CFG.recertGrace) + " at the latest. Your new two years start when your current credential expires, so renewing early loses no time.";
+    else t += esc(st.msg);
+    return '<p class="banner">' + t + '</p>';
   }
 
   function certId(date) {
@@ -473,22 +548,28 @@
     return '<div class="certificate' + (sample ? " sample" : "") + '"><div class="cert-in">' +
       '<div class="cert-band"></div>' +
       '<div class="cert-body">' + certSeal() +
-      '<p class="cert-title">' + esc(CFG.credentialName) + '</p>' +
+      '<p class="cert-title">' + esc(CFG.credentialName) + (c.renewed ? ' <span class="cert-renewed">Renewed</span>' : "") + '</p>' +
       '<p class="cert-small">is presented by the ' + esc(CFG.orgName) + ' to</p>' +
       '<p class="cert-name">' + esc(c.name) + '</p>' +
-      '<p class="cert-desc">for successfully completing every requirement of the ' + esc(CFG.programName) + ' and demonstrating the ability to design, deliver and evaluate effective workplace training.</p>' +
+      (c.renewed ? '<p class="cert-desc">for completing the recertification requirements of the ' + esc(CFG.programName) + ', including a refresher course, a practice portfolio and the recertification exam.</p>' : '<p class="cert-desc">for successfully completing every requirement of the ' + esc(CFG.programName) + ' and demonstrating the ability to design, deliver and evaluate effective workplace training.</p>') +
       '<div class="cert-row">' +
         '<div class="cert-stats"><div><b>' + esc(CFG.learningHours || 25) + '</b><span>Learning hours</span></div><div><b>' + esc(CFG.lessonCount || 45) + '</b><span>Lessons</span></div><div><b>' + esc(CFG.certValidYears) + '</b><span>Years valid</span></div></div>' +
-        '<div class="cert-line"><b>' + esc(certDate(c.issued)) + '</b><span>Date of issue</span></div>' +
+        '<div class="cert-line"><b>' + esc(certDate(c.issued)) + '</b><span>' + (c.renewed ? "Date renewed" : "Date of issue") + '</span></div>' +
         '<div class="cert-line cert-sign"><b class="sig"><svg viewBox="-80 -40 ' + (SIG.w + 160) + ' ' + (SIG.h + 80) + '" role="img" aria-label="Signature of ' + esc(CFG.signatory) + '"><path d="' + SIG.d + '" fill="#14213d"/></svg></b><span>' + esc(CFG.signatory) + ', ' + esc(CFG.signatoryTitle) + '</span></div>' +
       '</div>' +
-      '<div class="cert-meta"><div><span>Certification ID</span><b>' + esc(c.id) + '</b></div><div><span>Period of certification</span><b>' + esc(certDate(c.issued)) + ' to ' + esc(certDate(c.exp)) + '</b></div></div>' +
+      '<div class="cert-meta"><div><span>Certification ID</span><b>' + esc(c.id) + '</b></div><div><span>Period of certification</span><b>' + (c.renewed ? esc(c.fromLabel) + ' to ' + esc(c.expLabel) : esc(certDate(c.issued)) + ' to ' + esc(certDate(c.exp))) + '</b></div>' + (c.renewed && c.prev ? '<div><span>Previous ID</span><b>' + esc(c.prev) + '</b></div>' : "") + '</div>' +
       '</div>' +
       '<div class="cert-foot">' + logo + '<div><b>' + esc(CFG.orgName) + '</b><span>Aligned with the Talent Development Capability Model of the Association for Talent Development. The Academy is independent and not affiliated with or endorsed by ATD. Verify this credential with the Academy using its certification ID.</span></div></div>' +
       '</div>' + (sample ? '<div class="watermark">SAMPLE</div>' : "") + "</div>";
   }
   function makeCert(name, sample) {
     var today = new Date().toISOString().slice(0, 10), exp = (parseInt(today.slice(0, 4), 10) + CFG.certValidYears) + today.slice(4);
+    if (RECERT) {
+      var st = S.rc ? renewalStatus(rcRead()) : null;
+      var start = st && st.ok ? st.start : nowIdx(), sy = Math.floor(start / 12), sm = start % 12 + 1, end = start + 12 * CFG.certValidYears;
+      return { name: name, renewed: true, prev: S.rc ? S.rc.id : "", issued: today, from: sy + "-" + ("0" + sm).slice(-2) + "-01", fromLabel: mName(start), expLabel: mName(end),
+        id: sample ? CFG.certIdPrefix + "-XXXX-XXXX-XXXX" : CertID.make({ prefix: CFG.certIdPrefix, key: CFG.certKey, pkg: CFG.certPackage, year: sy, month: sm }) };
+    }
     return { name: name, id: sample ? CFG.certIdPrefix + "-XXXX-XXXX-XXXX" : certId(today), issued: today, exp: exp };
   }
 
@@ -496,9 +577,9 @@
     renderNav("cert");
     var g = grades();
     var reqs = [
-      ["All 9 modules complete", allModulesDone()],
-      ["Capstone practicum complete", capDone()],
-      ["Certification exam " + CFG.passMark + "% or higher", examPassed()],
+      ["All " + NMOD + " modules complete", allModulesDone()],
+      [CAP.title + " complete", capDone()],
+      [EXAM.title + " " + CFG.passMark + "% or higher", examPassed()],
       ["Final grade of " + CFG.passMark + "% or higher" + (g.courseGrade != null ? " (currently " + g.courseGrade + "%)" : ""), g.courseGrade != null && g.courseGrade >= CFG.passMark]
     ];
     var ready = !REVIEWER && !SAMPLE && reqs.every(function (r) { return r[1]; });
@@ -507,8 +588,10 @@
     if (REVIEWER) h += '<p class="banner">Reviewer edition: certificates are not issued here. Use the preview below to show the design.</p>';
     if (REVIEWER) h += congratsHtml();
     h += '<ul class="reqs">' + reqs.map(function (r) { return '<li class="' + (r[1] ? "done" : "") + '">' + esc(r[0]) + "</li>"; }).join("") + "</ul>";
-    if (S.cert && !REVIEWER && !SAMPLE) {
-      h += '<p class="ok">Congratulations. You are a ' + esc(CFG.credentialName) + '. Keep your certification ID: you will use it for continuing education and recertification.</p>' + congratsHtml() + certHtml(S.cert, false) + '<div class="lesson-end"><button class="btn" onclick="window.print()">Print or save as PDF</button></div>';
+    if (WEBSITE && S.certRequest && !S.cert) {
+      h += '<div class="panel"><h2>Your certificate is being issued</h2><p>You requested your certificate on ' + esc(certDate(S.certRequest.at)) + ' as <b>' + esc(S.certRequest.name) + '</b>. The Academy checks your results and issues your certification ID, usually within 2 business days. Your certificate will appear on this page, and we will email you when it is ready.</p></div>';
+    } else if (S.cert && !REVIEWER && !SAMPLE) {
+      h += (RECERT ? '<p class="ok">Congratulations. Your ' + esc(CFG.credentialName) + ' credential is renewed. Your new certification ID replaces your previous one: use it from now on.</p>' : '<p class="ok">Congratulations. You are a ' + esc(CFG.credentialName) + '. Keep your certification ID: you will use it for continuing education and recertification.</p>') + congratsHtml() + certHtml(S.cert, false) + '<div class="lesson-end"><button class="btn" onclick="window.print()">Print or save as PDF</button></div>';
     } else if (ready) {
       h += '<div class="panel"><h2>You have met every requirement</h2><label for="certName">Your name exactly as it should appear on your certificate</label><div class="name-form"><div><input id="certName" value="' + esc(S.name) + '" autocomplete="name"><button class="btn" id="issueBtn">Issue my certificate</button></div></div><p class="muted" id="certMsg" role="status"></p></div>';
     } else {
@@ -522,6 +605,12 @@
     if (ib) ib.onclick = function () {
       var n = document.getElementById("certName").value.trim();
       if (n.split(/\s+/).length < 2) { document.getElementById("certMsg").textContent = "Please enter your first and last name."; return; }
+      if (RECERT && !(S.rc && renewalStatus(rcRead()).ok)) { document.getElementById("certMsg").textContent = "Your renewal window has closed, so this course can't issue a renewed certificate. Contact the " + CFG.orgName + "."; return; }
+      if (WEBSITE) {
+        S.name = n; S.certRequest = { name: n, at: new Date().toISOString().slice(0, 10) };
+        if (RECERT) { var rs = renewalStatus(rcRead()); S.certRequest.renews = S.rc.id; S.certRequest.from = mName(rs.start); }   // the Academy issues the new ID for this start month
+        save(); SCORM.complete(true); viewCert(); return;
+      }
       S.name = n; S.cert = makeCert(n); save(); SCORM.complete(true); viewCert();
     };
   }
@@ -538,7 +627,7 @@
 
   function viewCapstone() {
     renderNav("capstone");
-    if (!capUnlocked()) { $app.innerHTML = lockedPanel(CAP.title, "The capstone opens when you complete all nine modules, including every quiz and assignment."); return; }
+    if (!capUnlocked()) { $app.innerHTML = lockedPanel(CAP.title, RECERT ? "The practice portfolio opens when you complete " + allModsText() + "." : "The capstone opens when you complete all nine modules, including every quiz and assignment."); return; }
     var d = S.n.cap || {}, sub = S.c;
     var h = '<p class="crumb"><a href="#/">Dashboard</a> / Capstone</p><h1>' + esc(CAP.title) + ': ' + esc(CAP.subtitle) + '</h1>';
     h += '<div class="meta"><span>about ' + mins(CAP.minutes) + '</span><span>No recording needed</span>' + (sub ? '<span class="ok">Submitted ' + esc(sub.t) + '</span>' : "") + '</div>';
@@ -634,34 +723,39 @@
     S.x.rem = { mods: mods, t: Date.now() };
     mods.forEach(function (k) { if (S.q[k]) S.q[k].n = 0; });
   }
-  function remDone(k) { return !!(S.x && S.x.rem && S.q[k] && S.q[k].p && S.q[k].p > S.x.rem.t); }
+  function remDone(k) {
+    if (!(S.x && S.x.rem)) return false;
+    // The refresher has no module quizzes: the review is answering every knowledge check in the module correctly again.
+    if (RECERT) { var m = mod(k); return m.lessons.every(function (l) { return l.check.every(function (_, qi) { return (S.k[l.id + ":" + qi] || 0) > S.x.rem.t; }); }); }
+    return !!(S.q[k] && S.q[k].p && S.q[k].p > S.x.rem.t);
+  }
   function checkRemediation() {
     if (S.x && S.x.rem && S.x.rem.mods.every(remDone)) { S.x.n = 0; S.x.sets = (S.x.sets || 1) + 1; S.x.last = 0; delete S.x.rem; }
   }
 
   function viewExam() {
     renderNav("exam");
-    if (!examUnlocked()) { $app.innerHTML = lockedPanel(EXAM.title, "The certification exam opens after you complete all nine modules and submit your capstone."); return; }
+    if (!examUnlocked()) { $app.innerHTML = lockedPanel(EXAM.title, RECERT ? "The recertification exam opens after you complete " + allModsText() + " and submit your practice portfolio." : "The certification exam opens after you complete all nine modules and submit your capstone."); return; }
     if (S.x && !examPassed() && S.x.n >= CFG.examAttempts && !S.x.rem) { startRemediation(); save(); }
     var rec = S.x || { n: 0, b: 0 }, left = CFG.examAttempts - rec.n, wait = examWaitLeft();
-    var h = '<p class="crumb"><a href="#/">Dashboard</a> / Certification exam</p><h1>' + esc(EXAM.title) + '</h1>';
-    h += '<div class="panel"><ul class="facts"><li><b>60</b> questions drawn from all eight core modules</li><li><b>' + CFG.passMark + '%</b> to pass</li><li>About <b>' + EXAM.minutes + ' minutes</b>, no time limit</li><li><b>' + (rec.rem ? 0 : left) + '</b> of ' + CFG.examAttempts + ' attempts remaining, with ' + CFG.examWaitMinutes + ' minutes between attempts</li><li>Best score: <b>' + (rec.n ? rec.b + "%" : "none yet") + '</b></li></ul>';
+    var h = '<p class="crumb"><a href="#/">Dashboard</a> / ' + esc(EXAM.title) + '</p><h1>' + esc(EXAM.title) + '</h1>';
+    h += '<div class="panel"><ul class="facts"><li><b>' + EXAMQ + '</b> questions drawn from ' + examScope() + '</li><li><b>' + CFG.passMark + '%</b> to pass</li><li>About <b>' + EXAM.minutes + ' minutes</b>, no time limit</li><li><b>' + (rec.rem ? 0 : left) + '</b> of ' + CFG.examAttempts + ' attempts remaining, with ' + CFG.examWaitMinutes + ' minutes between attempts</li><li>Best score: <b>' + (rec.n ? rec.b + "%" : "none yet") + '</b></li></ul>';
     h += '<p class="muted">Each attempt draws a new set of questions. Work on your own without notes. Your results show your score for each module area so you know what to review.</p>';
-    if (examPassed()) h += '<p class="ok">You passed the certification exam. <a href="#/certificate">Go to your certificate</a>.</p>';
+    if (examPassed()) h += '<p class="ok">You passed the ' + esc(EXAM.title.toLowerCase()) + '. <a href="#/certificate">Go to your certificate</a>.</p>';
     h += '</div>';
     if (rec.d) h += domainTable(rec.d, "Your most recent results by area");
     if (examPassed()) { /* done */ }
     else if (rec.rem) {
-      h += '<div class="banner"><p><strong>You have used all ' + CFG.examAttempts + ' attempts in this set.</strong> To unlock a new set of ' + CFG.examAttempts + ' attempts, review and pass ' + (rec.rem.mods.length === 1 ? "this module quiz" : "these module quizzes") + ' again:</p><ul class="rem-list">';
-      rec.rem.mods.forEach(function (k) { var m = mod(k); h += '<li class="' + (remDone(k) ? "done" : "") + '"><a href="#/quiz/' + k + '">Module ' + m.number + ': ' + esc(m.title) + '</a> ' + (remDone(k) ? '<span class="ok-inline">Passed</span>' : '<span class="muted">Not yet passed</span>') + '</li>'; });
-      h += '</ul><p class="muted">Each quiz has ' + CFG.quizAttempts + ' fresh attempts. Rewatch the lessons first if you need to.</p>' + (REVIEW ? '<button class="btn btn-2" id="resetX">Reset exam (review mode)</button>' : "") + '</div>';
+      h += '<div class="banner"><p><strong>You have used all ' + CFG.examAttempts + ' attempts in this set.</strong> To unlock a new set of ' + CFG.examAttempts + ' attempts, ' + (RECERT ? "answer every knowledge check in " + (rec.rem.mods.length === 1 ? "this module" : "these modules") + " correctly again:" : "review and pass " + (rec.rem.mods.length === 1 ? "this module quiz" : "these module quizzes") + " again:") + '</p><ul class="rem-list">';
+      rec.rem.mods.forEach(function (k) { var m = mod(k); h += '<li class="' + (remDone(k) ? "done" : "") + '"><a href="#/' + (RECERT ? "module/" : "quiz/") + k + '">Module ' + m.number + ': ' + esc(m.title) + '</a> ' + (remDone(k) ? (RECERT ? '<span class="ok-inline">Reviewed</span>' : '<span class="ok-inline">Passed</span>') : (RECERT ? '<span class="muted">Not yet reviewed</span>' : '<span class="muted">Not yet passed</span>')) + '</li>'; });
+      h += '</ul><p class="muted">' + (RECERT ? "Open each lesson and answer its knowledge check again. Rewatch the video first if you need to." : "Each quiz has " + CFG.quizAttempts + " fresh attempts. Rewatch the lessons first if you need to.") + '</p>' + (REVIEW ? '<button class="btn btn-2" id="resetX">Reset exam (review mode)</button>' : "") + '</div>';
     }
     else if (wait > 0) { var mn = Math.ceil(wait / 60000); h += '<p class="banner">Your next attempt opens in about ' + mn + ' minute' + (mn === 1 ? "" : "s") + ', at ' + new Date(S.x.last + CFG.examWaitMinutes * 60000).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + '. Take a break, or review the areas below ' + CFG.passMark + '%.</p>'; }
     else h += '<button class="btn" id="startExam">' + (rec.n ? "Start attempt " + (rec.n + 1) : "Start the exam") + '</button>';
     if (REVIEW && rec.n && h.indexOf('id="resetX"') < 0) h += ' <button class="btn btn-2" id="resetX">Reset exam (review mode)</button>';
     if (REVIEWER) {
       var total = Object.keys(EXAM.pool).reduce(function (a, k) { return a + EXAM.pool[k].length; }, 0), n = 1;
-      h += '<section class="key-sec"><div class="key-head"><h2>Answer key: certification exam bank</h2><button class="btn btn-2 no-print" id="keyAll">Open all and print</button></div><p class="muted">All ' + total + ' questions in the exam bank, by module area. Each attempt draws 60 of them (the number from each area is shown), and answer choices are shuffled.</p>';
+      h += '<section class="key-sec"><div class="key-head"><h2>Answer key: certification exam bank</h2><button class="btn btn-2 no-print" id="keyAll">Open all and print</button></div><p class="muted">All ' + total + ' questions in the exam bank, by module area. Each attempt draws ' + EXAMQ + ' of them (the number from each area is shown), and answer choices are shuffled.</p>';
       Object.keys(EXAM.pool).forEach(function (k) { var p = EXAM.pool[k]; h += '<details class="key-dom"><summary>' + esc(EXAM.domains[k]) + ' <span class="muted">(' + p.length + ' questions, ' + EXAM.draw[k] + ' per attempt)</span></summary>' + answerKey(p, n) + '</details>'; n += p.length; });
       h += '</section>';
     }
@@ -681,7 +775,7 @@
     var qs = [];
     Object.keys(EXAM.draw).forEach(function (k) { shuffle(EXAM.pool[k]).slice(0, EXAM.draw[k]).forEach(function (q) { qs.push({ q: q, k: k }); }); });
     qs = shuffle(qs).map(function (x) { x.order = shuffle(x.q.options.map(function (_, i) { return i; })); return x; });
-    var h = '<p class="crumb">Certification exam in progress</p><h1>' + esc(EXAM.title) + '</h1><p class="muted">Answer all ' + qs.length + ' questions, then submit. Leaving this page ends the attempt without a score.</p><form id="examForm">';
+    var h = '<p class="crumb">' + esc(EXAM.title) + ' in progress</p><h1>' + esc(EXAM.title) + '</h1><p class="muted">Answer all ' + qs.length + ' questions, then submit. Leaving this page ends the attempt without a score.</p><form id="examForm">';
     qs.forEach(function (x, qi) {
       h += '<fieldset class="q"><legend><span class="qn">' + (qi + 1) + ".</span> " + esc(x.q.q) + "</legend>";
       x.order.forEach(function (oi, pos) { h += '<label class="opt"><input type="radio" name="x' + qi + '" value="' + oi + '"> <span>' + letter(pos) + ". " + esc(x.q.options[oi]) + "</span></label>"; });
@@ -701,8 +795,8 @@
       rec.n += 1; rec.b = Math.max(rec.b, pct); rec.last = Date.now(); rec.d = d; rec.h = (rec.h || []).concat([pct]);
       S.x = rec; save();
       var passed = pct >= CFG.passMark;
-      var out = '<p class="crumb"><a href="#/exam">Certification exam</a> / Results</p><h1>Your score: ' + pct + '%</h1>';
-      out += '<p class="' + (passed ? "ok" : "banner") + '">' + (passed ? "Congratulations, you passed the certification exam. " : "You need " + CFG.passMark + "% to pass. ") + right + " of " + qs.length + " correct. Attempts used: " + rec.n + " of " + CFG.examAttempts + "." + (!passed && rec.n < CFG.examAttempts ? " Your next attempt opens in " + CFG.examWaitMinutes + " minutes." : "") + (!passed && rec.n >= CFG.examAttempts ? " You have used every attempt in this set. Go back to the exam overview to see which quizzes to retake." : "") + '</p>';
+      var out = '<p class="crumb"><a href="#/exam">' + esc(EXAM.title) + '</a> / Results</p><h1>Your score: ' + pct + '%</h1>';
+      out += '<p class="' + (passed ? "ok" : "banner") + '">' + (passed ? "Congratulations, you passed the " + EXAM.title.toLowerCase() + ". " : "You need " + CFG.passMark + "% to pass. ") + right + " of " + qs.length + " correct. Attempts used: " + rec.n + " of " + CFG.examAttempts + "." + (!passed && rec.n < CFG.examAttempts ? " Your next attempt opens in " + CFG.examWaitMinutes + " minutes." : "") + (!passed && rec.n >= CFG.examAttempts ? " You have used every attempt in this set. Go back to the exam overview to see which quizzes to retake." : "") + '</p>';
       out += domainTable(d, "Results by area");
       out += '<div class="lesson-end">' + (passed ? '<a class="btn" href="#/certificate">Go to your certificate</a>' : '<a class="btn btn-2" href="#/exam">Back to the exam overview</a>') + '</div>';
       $app.innerHTML = out; window.scrollTo(0, 0); renderNav("exam");
@@ -712,15 +806,16 @@
 
   function viewHelp() {
     renderNav("help");
-    $app.innerHTML = '<h1>Help</h1><div class="prose"><h2>Saving your progress</h2><p>When this course runs inside a learning management system, your progress is saved there. When you open it directly in a browser, progress is saved in that browser on this device.</p><h2>Moving through the program</h2><p>Lessons unlock in order. Each module unlocks when the previous module is complete: every lesson, a passing quiz score and a submitted assignment.</p><h2>Accessibility</h2><p>Every video has a full transcript, and every narrated lesson has its script. The course works with a keyboard and screen readers. Use your browser zoom to enlarge text.</p><h2>Certification</h2><p>Certificates are valid for ' + CFG.certValidYears + ' years. Keep your certification ID: you will use it to access continuing education and the recertification exam.</p><p class="note">' + esc(CFG.programName) + ' is offered by the ' + esc(CFG.orgName) + '. The program is aligned with the Talent Development Capability Model of the Association for Talent Development (ATD). The ' + esc(CFG.orgName) + ' is independent and is not affiliated with, certified, accredited or endorsed by the Association for Talent Development.</p><p class="muted">Version ' + esc(CFG.version) + (SCORM.connected ? " &middot; Connected to LMS (SCORM " + SCORM.version + ")" : " &middot; Standalone mode") + '</p><button class="btn btn-2" id="resetAll">Reset my progress on this device</button></div>';
+    $app.innerHTML = '<h1>Help</h1><div class="prose"><h2>Saving your progress</h2><p>' + (WEBSITE ? 'Your progress saves to your Academy account as you go, so you can continue on any device after you log in.</p><p>' : '') + 'When this course runs inside a learning management system, your progress is saved there. When you open it directly in a browser, progress is saved in that browser on this device.</p><h2>Moving through the program</h2><p>Lessons unlock in order. Each module unlocks when the previous module is complete: every lesson, a passing quiz score and a submitted assignment.</p><h2>Accessibility</h2><p>Every video has a full transcript, and every narrated lesson has its script. The course works with a keyboard and screen readers. Use your browser zoom to enlarge text.</p><h2>Certification</h2><p>Certificates are valid for ' + CFG.certValidYears + ' years. Keep your certification ID: you will use it to access continuing education and the recertification exam.</p><p class="note">' + esc(CFG.programName) + ' is offered by the ' + esc(CFG.orgName) + '. The program is aligned with the Talent Development Capability Model of the Association for Talent Development (ATD). The ' + esc(CFG.orgName) + ' is independent and is not affiliated with, certified, accredited or endorsed by the Association for Talent Development.</p><p class="muted">Version ' + esc(CFG.version) + (SCORM.connected ? " &middot; Connected to LMS (SCORM " + SCORM.version + ")" : " &middot; Standalone mode") + '</p><button class="btn btn-2" id="resetAll">Reset my progress on this device</button></div>';
     document.getElementById("resetAll").onclick = function () {
-      if (window.confirm("Erase all progress saved on this device?")) { S = { v: 1, l: {}, q: {}, s: {}, n: {}, sa: null, c: null, x: null, cert: null, name: "" }; save(); go("#/"); }
+      if (window.confirm("Erase all progress saved on this device?")) { S = { v: 1, l: {}, q: {}, s: {}, n: {}, k: {}, sa: null, c: null, x: null, cert: null, name: "" }; save(); go("#/"); }
     };
   }
 
   // ---------- router ----------
   function route() {
     var p = location.hash.replace(/^#\/?/, "").split("/");
+    if (RECERT && !REVIEWER && !S.rc && !S.cert && p[0] !== "help") return viewGate();
     switch (p[0]) {
       case "module": return viewModule(p[1]);
       case "lesson": return viewLesson(p[1]);
@@ -736,7 +831,17 @@
   }
   document.getElementById("brandName").textContent = CFG.programName;
   var bo = document.getElementById("brandOrg"); if (bo) bo.textContent = CFG.orgName;
-  document.title = CFG.programName + (REVIEWER ? " (Reviewer Edition)" : SAMPLE ? " (Free Sample)" : "") + " | " + CFG.orgName;
+  // Website edition: a way back to the Academy site from the course header.
+  if (WEBSITE) {
+    var tb = document.querySelector(".topbar");
+    if (tb && !tb.querySelector(".site-link")) {
+      var home = document.createElement("a");
+      home.className = "site-link"; home.href = "/index.html"; home.setAttribute("aria-label", "Academy home");
+      home.innerHTML = '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="18" height="18"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h5v-5.5h3V20h5V9.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Academy home</span>';
+      tb.appendChild(home);
+    }
+  }
+  document.title = CFG.programName + (RECERT ? " (Recertification)" : "") + (REVIEWER ? " (Reviewer Edition)" : SAMPLE ? " (Free Sample)" : "") + " | " + CFG.orgName;
   if (SAMPLE) { var sbn = document.getElementById("brandName"); if (sbn) sbn.insertAdjacentHTML("beforeend", '<span class="rv-tag sample-tag">Free sample</span>'); }
   if (REVIEWER) {
     document.body.classList.add("reviewer");

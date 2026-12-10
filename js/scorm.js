@@ -66,7 +66,7 @@
       if (SCORM.connected) {
         if (version === "1.2" && raw.length > 4000) {
           // SCORM 1.2 limits suspend_data to 4096 characters: keep the compact core only.
-          raw = JSON.stringify({ v: data.v, name: data.name, l: data.l, q: data.q, s: data.s, sa: data.sa, c: data.c, x: data.x, cert: data.cert });
+          raw = JSON.stringify({ v: data.v, name: data.name, l: data.l, q: data.q, s: data.s, sa: data.sa, c: data.c, x: data.x, cert: data.cert, rc: data.rc, k: data.k });
         }
         set(K[version].suspend, raw);
         commit();

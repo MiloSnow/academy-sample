@@ -234,6 +234,7 @@ textarea { resize: vertical; }
 .cert-band { height: 3.4cqw; background: linear-gradient(90deg, #0b4f4c, #14897f); border-bottom: .35cqw solid #e0b54a; flex: none; }
 .cert-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 6cqw; min-height: 0; }
 .cert-seal { width: 11cqw; height: 11cqw; margin: -1cqw 0 1.2cqw; filter: drop-shadow(0 .3cqw .5cqw rgba(0,0,0,.18)); }
+.cert-renewed { display: inline-block; vertical-align: middle; font-size: .32em; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #0b4f4c; border: .12em solid #e0b54a; border-radius: 1em; padding: .2em .8em; margin-left: .4em; }
 .cert-title { font-family: "Segoe UI", Arial, Helvetica, sans-serif; font-weight: 300; font-size: 4.6cqw; line-height: 1.1; margin: 0 0 .6cqw; color: #14213d; letter-spacing: -.02em; }
 .cert-small { font-size: 1.5cqw; color: #3d4a63; margin: 0; }
 .cert-name { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-size: 4.2cqw; color: #0b4f4c; margin: 1.6cqw 0 .8cqw; padding: 0 5cqw .5cqw; border-bottom: .12cqw solid #9fb8b5; min-width: 50%; line-height: 1.15; }
@@ -356,3 +357,8 @@ textarea { resize: vertical; }
   body:has(.certificate) .main > *:not(.certificate):not(#certWrap) { display: none !important; }
   #certWrap > *:not(.certificate) { display: none !important; }
 }
+
+/* Website edition: link back to the Academy site, right side of the header */
+.site-link { margin-left: auto; display: inline-flex; align-items: center; gap: .45rem; padding: .4rem .8rem; border: 1px solid rgba(255,255,255,.28); border-radius: 999px; color: #fff; text-decoration: none; font-size: .85rem; font-weight: 500; }
+.site-link:hover, .site-link:focus-visible { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.5); }
+@media (max-width: 480px) { .site-link span { display: none; } .site-link { padding: .45rem; } }
