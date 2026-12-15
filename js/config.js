@@ -7,9 +7,10 @@ window.COURSE_CONFIG = {
   certIdPrefix: "CCT",
   certPackage: 1,          // which build issues the IDs: 1 = direct sales; each client company gets its own number (tools/certid.py package)
   certKey: "",  // program key for certification IDs; the website uses the same key to read them
-  version: "0.17.0",
+  version: "0.18.0",
   passMark: 80,            // percent, module quizzes and certification exam
   quizAttempts: 3,
+  simWeight: 30,           // percent of each module quiz score that comes from its branching simulation (js/content/sims.js); 0 = practice only
   examAttempts: 3,        // certification exam: first attempt plus 2 retakes
   examWaitMinutes: 60,    // minutes between certification exam attempts
   examRemediation: "all",  // after failing every attempt: "weak" = retake quizzes for areas under the pass mark, "all" = retake every module quiz

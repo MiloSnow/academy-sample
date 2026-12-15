@@ -5,7 +5,7 @@
    The daily review job (tools/coach/README.md) writes the feedback back to the same item. */
 (function () {
   "use strict";
-  var API = null, cache = null, loading = null;
+  var API = null, cache = null, loading = null, inflight = {}, inflightP = {};
   function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function on() { API = window.COACH_API || null; return !!API; }
   function day(iso) { try { return new Date(iso).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }); } catch (e) { return ""; } }
@@ -28,7 +28,7 @@
   function render(r) {
     var f = r.feedback || {}, kind = r.kind;
     var h = '<div class="coach-fb" tabindex="-1"><p class="coach-h"><span class="coach-badge">Coach feedback</span> ' + esc(day(r.reviewedAt)) + '</p>';
-    if (kind === "capstone" && f.decision) h += '<p class="coach-decision ' + (f.decision === "pass" ? "ok" : "todo") + '">' + (f.decision === "pass" ? "Capstone approved. The certification exam is open." : "Revise and resubmit: some criteria are not at 3 (Proficient) yet. See the notes below, update your capstone and submit it again.") + "</p>";
+    if (kind === "capstone" && f.decision) h += '<p class="coach-decision ' + (f.decision === "pass" ? "ok" : "todo") + '">' + (f.decision === "pass" ? "Capstone approved. The certification exam is open." : "Almost there: a part of your capstone is missing or needs a little more. See the notes below, add it and submit again. Once that\u2019s addressed, you pass.") + "</p>";
     if (f.summary) h += "<p>" + esc(f.summary) + "</p>";
     if (f.strengths && f.strengths.length) h += '<h4>What’s working</h4><ul>' + f.strengths.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>";
     if (f.improve && f.improve.length) h += '<h4>Try this</h4><ul>' + f.improve.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>";
@@ -72,11 +72,18 @@
     if (!on()) return Promise.resolve("");
     var answer = opts.getAnswer(), words = (JSON.stringify(answer).match(/[A-Za-z]+/g) || []).length;
     if (opts.minWords && words < opts.minWords) return Promise.resolve("Write a little more first (a few sentences), then submit it for review.");
+    // One request per answer: ignore repeat clicks and resubmits of an unchanged answer that is still waiting.
+    var same = JSON.stringify(answer), prev = latest(cache || [], opts.key);
+    if (inflight[opts.key] === same) return inflightP[opts.key];
+    if (prev && prev.status === "pending" && prev.answer && JSON.stringify(prev.answer) === same) return Promise.resolve("Submitted. Your coach will reply here within 24 hours.");
     var row = { itemKey: opts.key, kind: opts.kind, itemTitle: opts.title, answer: answer, status: "pending", requestedAt: new Date().toISOString() };
-    return API.send(row).then(function (saved) {
+    inflight[opts.key] = same;
+    inflightP[opts.key] = API.send(row).then(function (saved) {
       cache = [Object.assign({}, row, saved || {})].concat(cache || []);
+      delete inflight[opts.key];
       return "Submitted. Your coach will reply here within 24 hours.";
-    }).catch(function () { return "That didn’t go through. Check your connection and try again. Your answer is saved."; });
+    }).catch(function () { delete inflight[opts.key]; return "That didn’t go through. Check your connection and try again. Your answer is saved."; });
+    return inflightP[opts.key];
   }
 
   /* Capstone review status: "none", "pending", "pass", "revise" (for the latest submission). */
