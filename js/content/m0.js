@@ -298,5 +298,32 @@ You'll come back to this page at the end of the program, during your capstone re
         html: `<p>A strong learning goal names a behavior you can observe: "By the end of Module 6, I will open every session with a hook, the objectives and ground rules."</p>`
       }
     }
-  ]
+  ],
+  // Trainer's Field Guide entries for this module (shown on the Field Guide page).
+  guide: [
+    {
+      "id": "trainer-role",
+      "title": "The trainer's role in talent development",
+      "tags": [
+        "role",
+        "career",
+        "talent development",
+        "atd"
+      ],
+      "lessons": [
+        "m0l3"
+      ],
+      "what": "A trainer helps people build the knowledge, skills and confidence to perform, and connects that learning to business results. The role now reaches beyond the classroom into design, coaching and supporting performance on the job.",
+      "when": "Use it to explain your value to managers, and to plan your own development.",
+      "parts": "<ul><li><strong>Before:</strong> find the performance need and design for it.</li><li><strong>During:</strong> facilitate practice, not just presentation.</li><li><strong>After:</strong> support transfer, coach and evaluate results.</li></ul>",
+      "mistakes": [
+        "Seeing the job as \"delivering slides.\"",
+        "Measuring success only by attendance or satisfaction scores."
+      ],
+      "example": {
+        "setting": "In person",
+        "text": "Instead of just running onboarding, a trainer meets new hires' managers to agree what \"ready\" looks like after 30 days and checks in at day 30."
+      }
+    }
+  ],
 });

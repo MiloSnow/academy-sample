@@ -11,6 +11,10 @@
   var RECERT = !!CFG.recert;       // recertification refresher: current ID checked on entry, new ID issued on passing
   var REVIEW = REVIEWER || params.get("review") === "1" || !CFG.lockSequence;
   var OPEN = REVIEW || SAMPLE;     // lessons, quizzes and assignments open in any order
+  // AI coach (js/coach.js), website edition only: written answers are reviewed within 24 hours, and the
+  // capstone must be approved by the coach before the certification exam opens.
+  var COACH_ON = WEBSITE && !REVIEWER && !!(window.COACH && window.COACH.on());
+  var CAP_REVIEW = COACH_ON && !RECERT;
 
   // ---------- data ----------
   var built = {};
@@ -20,11 +24,14 @@
   MODULES.forEach(function (m) { if (m.built) m.lessons.forEach(function (l, i) { l.module = m; l.index = i; LESSONS.push(l); }); });
   function mod(id) { return MODULES.filter(function (m) { return m.id === id; })[0]; }
   function lesson(id) { return LESSONS.filter(function (l) { return l.id === id; })[0]; }
+  // Trainer's Field Guide: entries ship with each module (m.guide) and are gathered here.
+  var GUIDE = [];
+  MODULES.forEach(function (m) { if (m.built && m.guide) m.guide.forEach(function (g) { g.module = m; GUIDE.push(g); }); });
 
   // ---------- state ----------
   SCORM.init();
   var S = SCORM.load(CFG.storageKey) || {};
-  S.v = 1; S.l = S.l || {}; S.q = S.q || {}; S.s = S.s || {}; S.n = S.n || {}; S.sa = S.sa || null; S.cert = S.cert || null; S.c = S.c || null; S.x = S.x || null; S.k = S.k || {};
+  S.v = 1; S.p = S.p || {}; S.l = S.l || {}; S.q = S.q || {}; S.s = S.s || {}; S.n = S.n || {}; S.sa = S.sa || null; S.cert = S.cert || null; S.c = S.c || null; S.x = S.x || null; S.k = S.k || {};
   if (!S.name) S.name = SCORM.learnerName() || "";
   function save() {
     if (WEBSITE) { try { S._grade = grades().courseGrade; S._pct = overallProgress(); } catch (e) {} }   // summary columns for the Academy's progress list
@@ -59,11 +66,15 @@
     }).join("") + '</ol>';
   }
 
-  function lessonDone(l) { return !!(S.l[l.id] && S.l[l.id].d); }
+  // A lesson added after launch (l.added) counts as done for learners who had already taken that module's quiz.
+  function lessonDone(l) { return !!(S.l[l.id] && S.l[l.id].d) || (!!l.added && !!S.q[l.module.id]); }
   function lessonsDone(m) { return m.built && m.lessons.every(lessonDone); }
   function quizPassed(m) { return !m.quiz || (S.q[m.id] && S.q[m.id].b >= CFG.passMark); }
   function asgDone(m) { return !m.assignment || !!S.s[m.id]; }
-  function moduleDone(m) { return m.built && lessonsDone(m) && quizPassed(m) && asgDone(m); }
+  // Scenario practice: ungraded, must be answered before the module quiz. A quiz record from before scenario practice existed counts as done.
+  function scenDone(m) { return !m.scenarios || !!S.p[m.id] || !!S.q[m.id]; }
+  function quizOpen(m) { return OPEN || (lessonsDone(m) && scenDone(m)); }
+  function moduleDone(m) { return m.built && lessonsDone(m) && scenDone(m) && quizPassed(m) && asgDone(m); }
   function moduleUnlocked(m) {
     if (OPEN) return true;
     var i = MODULES.indexOf(m);
@@ -76,19 +87,20 @@
   }
   function allModulesDone() { return MODULES.every(moduleDone); }
   function capUnlocked() { return REVIEW || allModulesDone(); }
-  function capDone() { return !!S.c; }
+  function capDone() { return !!S.c && (!CAP_REVIEW || !!S.c.ok); }
+  function capInReview() { return CAP_REVIEW && !!S.c && !S.c.ok; }
   function examUnlocked() { return REVIEW || (allModulesDone() && capDone()); }
   function examPassed() { return !!(S.x && S.x.b >= CFG.passMark); }
   function moduleProgress(m) {
     if (!m.built) return 0;
-    var total = m.lessons.length + (m.quiz ? 1 : 0) + (m.assignment ? 1 : 0);
-    var done = m.lessons.filter(lessonDone).length + (m.quiz && quizPassed(m) ? 1 : 0) + (m.assignment && asgDone(m) ? 1 : 0);
+    var total = m.lessons.length + (m.scenarios ? 1 : 0) + (m.quiz ? 1 : 0) + (m.assignment ? 1 : 0);
+    var done = m.lessons.filter(lessonDone).length + (m.scenarios && scenDone(m) ? 1 : 0) + (m.quiz && quizPassed(m) ? 1 : 0) + (m.assignment && asgDone(m) ? 1 : 0);
     return Math.round(100 * done / total);
   }
   function overallProgress() {
     var total = 0, done = 0;
     MODULES.forEach(function (m) {
-      var n = m.built ? m.lessons.length + (m.quiz ? 1 : 0) + (m.assignment ? 1 : 0) : (m.lessons ? m.lessons.length + 2 : 4);
+      var n = m.built ? m.lessons.length + (m.scenarios ? 1 : 0) + (m.quiz ? 1 : 0) + (m.assignment ? 1 : 0) : (m.lessons ? m.lessons.length + 2 : 4);
       total += n; done += m.built ? Math.round(n * moduleProgress(m) / 100) : 0;
     });
     total += 2; // capstone + exam
@@ -104,7 +116,7 @@
     var asgPct = aDone.length ? 100 : null;
     var examBest = S.x ? S.x.b : null;
     // Components not yet completed are left out, so the grade reflects work done so far.
-    var capPct = S.c ? 100 : null;
+    var capPct = capDone() ? 100 : null;
     var w = CFG.weights, parts = [[quizAvg, w.quiz], [asgPct, w.assignment], [capPct, w.capstone], [examBest, w.exam]], num = 0, den = 0;
     parts.forEach(function (x) { if (x[0] != null) { num += x[0] * x[1]; den += x[1]; } });
     var courseGrade = den ? Math.round(num / den) : null;
@@ -136,7 +148,8 @@
           var u = lessonUnlocked(l);
           h += '<li class="' + (activeLesson === l.id ? "on " : "") + (lessonDone(l) ? "done " : "") + (u ? "" : "locked") + '">' + (u ? '<a href="#/lesson/' + l.id + '">' : "<span>") + m.number + "." + (l.index + 1) + " " + esc(l.title) + (u ? "</a>" : "</span>") + "</li>";
         });
-        if (m.quiz) h += '<li class="' + (activeLesson === "quiz" ? "on " : "") + (quizPassed(m) ? "done " : "") + (lessonsDone(m) || OPEN ? "" : "locked") + '">' + (lessonsDone(m) || OPEN ? '<a href="#/quiz/' + m.id + '">Module quiz</a>' : "<span>Module quiz</span>") + "</li>";
+        if (m.scenarios) h += '<li class="' + (activeLesson === "scen" ? "on " : "") + (scenDone(m) ? "done " : "") + (lessonsDone(m) || OPEN ? "" : "locked") + '">' + (lessonsDone(m) || OPEN ? '<a href="#/scenarios/' + m.id + '">Scenario practice</a>' : "<span>Scenario practice</span>") + "</li>";
+        if (m.quiz) h += '<li class="' + (activeLesson === "quiz" ? "on " : "") + (quizPassed(m) ? "done " : "") + (quizOpen(m) ? "" : "locked") + '">' + (quizOpen(m) ? '<a href="#/quiz/' + m.id + '">Module quiz</a>' : "<span>Module quiz</span>") + "</li>";
         if (m.assignment) h += '<li class="' + (activeLesson === "asg" ? "on " : "") + (asgDone(m) ? "done " : "") + (lessonsDone(m) || OPEN ? "" : "locked") + '">' + (lessonsDone(m) || OPEN ? '<a href="#/assignment/' + m.id + '">Assignment</a>' : "<span>Assignment</span>") + "</li>";
         h += "</ul>";
       }
@@ -145,6 +158,7 @@
     var cu = capUnlocked() || SAMPLE, eu = examUnlocked() || SAMPLE;
     h += '<li class="' + (activeModule === "capstone" ? "on " : "") + (capDone() ? "done " : "") + (cu ? "" : "locked") + '">' + (cu ? '<a href="#/capstone">' : '<span class="nav-dis">') + '<b>&#9733;</b> ' + esc(CAP.title) + (cu ? "</a>" : "</span>") + "</li>";
     h += '<li class="' + (activeModule === "exam" ? "on " : "") + (examPassed() ? "done " : "") + (eu ? "" : "locked") + '">' + (eu ? '<a href="#/exam">' : '<span class="nav-dis">') + '<b>&#9733;</b> ' + esc(EXAM.title) + (eu ? "</a>" : "</span>") + "</li>";
+    if (GUIDE.length) h += '<li class="nav-guide"><a href="#/guide" class="' + (activeModule === "guide" ? "on" : "") + '">Field Guide</a></li>';
     h += '<li><a href="#/grades" class="' + (activeModule === "grades" ? "on" : "") + '">Grades</a></li>';
     h += '<li><a href="#/certificate" class="' + (activeModule === "cert" ? "on" : "") + '">Certificate</a></li>';
     h += '<li><a href="#/help" class="' + (activeModule === "help" ? "on" : "") + '">Help</a></li>';
@@ -159,11 +173,13 @@
     var h = '<section class="hero"><p class="eyebrow">' + esc(CFG.programTagline) + '</p><h1>' + (S.name ? "Welcome, " + esc(S.name.split(" ")[0]) : "Welcome") + '</h1>';
     h += '<p>You are ' + overallProgress() + '% of the way to ' + (RECERT ? "renewing " : "") + 'your ' + esc(CFG.credentialName) + ' credential.</p>';
     if (next) h += '<a class="btn" href="#/lesson/' + next.id + '">' + (Object.keys(S.l).length ? "Continue" : "Start") + ": " + next.module.number + "." + (next.index + 1) + " " + esc(next.title) + "</a>";
+    else if (!REVIEW && capInReview()) h += '<a class="btn" href="#/capstone">' + (S.c.rev ? "Revise your capstone" : "Capstone under review") + '</a>';
     else if (!REVIEW && allModulesDone() && !capDone()) h += '<a class="btn" href="#/capstone">Continue: ' + esc(CAP.title) + '</a>';
     else if (!REVIEW && capDone() && !examPassed()) h += '<a class="btn" href="#/exam">Continue: ' + esc(EXAM.title) + '</a>';
     else if (!REVIEW && examPassed()) h += '<a class="btn" href="#/certificate">View your certificate</a>';
     if (!S.name) h += '<form class="name-form" id="nameForm"><label for="nm">Your name as it should appear on your certificate</label><div><input id="nm" required autocomplete="name"><button class="btn btn-2">Save</button></div></form>';
     h += '</section>';
+    if (COACH_ON) h += '<div id="coachNews"></div>';
     if (REVIEW) h += '<p class="banner">Review mode is on: every module is unlocked for browsing.</p>';
     if (RECERT) h += recertBanner();
     if (SAMPLE) h += sampleDone() ? ctaHtml("You've finished the free sample") : '<p class="banner">Free sample: Modules 0 to ' + (CFG.sampleOpen - 1) + ' are fully open, with their videos, knowledge checks, quizzes and assignments. The rest of the program is shown as a preview.</p>';
@@ -177,7 +193,7 @@
       h += '<div class="mod-meta"><small>' + mins(m.minutes) + (m.lessons && m.lessons.length && (m.built || m.preview) ? " &middot; " + m.lessons.length + (m.lessons.length === 1 ? " lesson" : " lessons") : "") + '</small>' + (m.built ? '<div class="bar sm"><span style="width:' + p + '%"></span></div>' : "") + '</div>';
       h += '<span class="tag ' + (done ? "tag-done" : "") + '">' + status + '</span></li>';
     });
-    [["capstone", CAP.title, CAP.summary, mins(CAP.minutes), capUnlocked(), capDone(), S.c ? "Submitted" : null],
+    [["capstone", CAP.title, CAP.summary, mins(CAP.minutes), capUnlocked(), capDone(), S.c ? (capInReview() ? (S.c.rev ? "Revise and resubmit" : "Under review") : "Submitted") : null],
      ["exam", EXAM.title, EXAMQ + " questions across " + examScope() + ". Score " + CFG.passMark + "% or higher to " + (RECERT ? "renew" : "earn") + " your credential.", "about " + EXAM.minutes + " min", examUnlocked(), examPassed(), S.x ? "Best: " + S.x.b + "%" : null]].forEach(function (r) {
       var status = r[5] ? (r[0] === "exam" ? "Passed" : "Submitted") : (r[4] ? (r[6] || "Not started") : (SAMPLE ? "Full course" : "Locked"));
       if (SAMPLE) r[4] = true;
@@ -213,7 +229,8 @@
       var u = lessonUnlocked(l);
       h += '<li class="' + (lessonDone(l) ? "done" : "") + (u ? "" : " locked") + '">' + (u ? '<a href="#/lesson/' + l.id + '">' : "<span>") + '<span class="ln">' + m.number + "." + (l.index + 1) + '</span><span class="lt">' + esc(l.title) + '</span><span class="lm">' + l.minutes + " min</span>" + (u ? "</a>" : "</span>") + "</li>";
     });
-    if (m.quiz) { var qu = lessonsDone(m) || OPEN; h += '<li class="' + (quizPassed(m) && S.q[m.id] ? "done" : "") + (qu ? "" : " locked") + '">' + (qu ? '<a href="#/quiz/' + m.id + '">' : "<span>") + '<span class="ln">Q</span><span class="lt">Module quiz</span><span class="lm">' + (S.q[m.id] ? "Best: " + S.q[m.id].b + "%" : m.quiz.draw + " questions") + "</span>" + (qu ? "</a>" : "</span>") + "</li>"; }
+    if (m.scenarios) { var su = lessonsDone(m) || OPEN; h += '<li class="' + (scenDone(m) ? "done" : "") + (su ? "" : " locked") + '">' + (su ? '<a href="#/scenarios/' + m.id + '">' : "<span>") + '<span class="ln">S</span><span class="lt">Scenario practice</span><span class="lm">' + m.scenarios.length + " scenarios</span>" + (su ? "</a>" : "</span>") + "</li>"; }
+    if (m.quiz) { var qu = quizOpen(m); h += '<li class="' + (quizPassed(m) && S.q[m.id] ? "done" : "") + (qu ? "" : " locked") + '">' + (qu ? '<a href="#/quiz/' + m.id + '">' : "<span>") + '<span class="ln">Q</span><span class="lt">Module quiz</span><span class="lm">' + (S.q[m.id] ? "Best: " + S.q[m.id].b + "%" : m.quiz.draw + " questions") + "</span>" + (qu ? "</a>" : "</span>") + "</li>"; }
     if (m.assignment) { var au = lessonsDone(m) || OPEN; h += '<li class="' + (asgDone(m) ? "done" : "") + (au ? "" : " locked") + '">' + (au ? '<a href="#/assignment/' + m.id + '">' : "<span>") + '<span class="ln">A</span><span class="lt">Assignment: ' + esc(m.assignment.title) + '</span><span class="lm">' + m.assignment.minutes + " min</span>" + (au ? "</a>" : "</span>") + "</li>"; }
     h += "</ol>";
     $app.innerHTML = h;
@@ -289,12 +306,12 @@
     h += "</section>";
     if (l.type === "selfassess") { h += selfAssessBlock(l); }
     else if (l.apply) {
-      h += '<section class="step"><h2><span class="sn">5</span> Apply it</h2><p>' + esc(l.apply.prompt) + '</p><textarea id="applyTxt" rows="5" placeholder="' + esc(l.apply.placeholder) + '">' + esc(S.n[l.id] || "") + '</textarea><small class="muted">Saved automatically. Only you can see this.</small></section>';
+      h += '<section class="step"><h2><span class="sn">5</span> Apply it</h2><p>' + esc(l.apply.prompt) + '</p><textarea id="applyTxt" rows="5" placeholder="' + esc(l.apply.placeholder) + '">' + esc(S.n[l.id] || "") + '</textarea><small class="muted">' + (COACH_ON ? "Saved automatically. Submit it for review, and your coach replies here within 24 hours." : "Saved automatically. Only you can see this.") + '</small>' + (COACH_ON ? '<div class="coach" id="coachBox"></div>' : "") + '</section>';
     }
     h += checkBlock(l);
     if (l.takeaway) h += '<section class="step takeaway"><h2><span class="sn">7</span> Take it to work: ' + esc(l.takeaway.title) + "</h2>" + l.takeaway.html + '<button type="button" class="btn btn-2" onclick="window.print()">Print this lesson</button></section>';
     var nextL = m.lessons[l.index + 1];
-    var nextHref = nextL ? "#/lesson/" + nextL.id : (m.quiz ? "#/quiz/" + m.id : "#/module/" + m.id);
+    var nextHref = nextL ? "#/lesson/" + nextL.id : m.scenarios ? "#/scenarios/" + m.id : (m.quiz ? "#/quiz/" + m.id : "#/module/" + m.id);
     h += '<div class="lesson-end"><button class="btn" id="doneBtn" ' + (lessonDone(l) ? "" : "disabled") + ">" + (lessonDone(l) ? "Continue" : "Complete lesson and continue") + '</button><p class="muted" id="doneHint">' + (lessonDone(l) ? "" : (l.type === "selfassess" ? "Save your self-assessment to complete this lesson." : "Answer every knowledge check question to complete this lesson.")) + "</p></div>";
     $app.innerHTML = h;
     window.scrollTo(0, 0);
@@ -326,6 +343,7 @@
     }
     var ta = document.getElementById("applyTxt");
     if (ta) ta.oninput = function () { S.n[l.id] = ta.value; clearTimeout(ta._t); ta._t = setTimeout(save, 500); };
+    if (ta && COACH_ON) window.COACH.mount(document.getElementById("coachBox"), { key: l.id, kind: "apply", title: "Lesson " + num + ": " + l.title, minWords: 10, getAnswer: function () { save(); return { text: ta.value }; } });
     Array.prototype.forEach.call($app.querySelectorAll(".kc-check"), function (btn) {
       btn.onclick = function () {
         var fs = btn.closest(".q"), qi = +fs.dataset.q, c = l.check[qi];
@@ -356,8 +374,8 @@
 
   function viewQuiz(id) {
     var m = mod(id);
-    if (!m || !m.quiz) return go("#/");
-    if (!lessonsDone(m) && !OPEN) return go("#/module/" + id);
+    if (!m || !m.built || !m.quiz) return go("#/");
+    if (!quizOpen(m)) return go(lessonsDone(m) && m.scenarios ? "#/scenarios/" + id : "#/module/" + id);
     renderNav(m.id, "quiz");
     var rec = S.q[m.id] || { n: 0, b: 0 };
     var left = CFG.quizAttempts - rec.n;
@@ -420,7 +438,7 @@
     var h = '<p class="crumb"><a href="#/">Dashboard</a> / <a href="#/module/' + m.id + '">Module ' + m.number + "</a> / Assignment</p><h1>Assignment: " + esc(a.title) + "</h1>";
     h += '<div class="meta"><span>' + a.minutes + " min</span>" + (sub ? '<span class="ok">Submitted ' + esc(sub.t) + "</span>" : "") + "</div>";
     h += '<div class="prose">' + a.brief + "</div><h2>Your analysis should cover</h2><ol>" + a.steps.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ol>";
-    h += '<label for="asgTxt"><h2>Your response</h2></label><textarea id="asgTxt" rows="14" placeholder="Write or paste your analysis here.">' + esc(S.n[key] || "") + '</textarea><p class="muted"><span id="wc">0</span> words. Saved automatically.</p>';
+    h += '<label for="asgTxt"><h2>Your response</h2></label><textarea id="asgTxt" rows="14" placeholder="Write or paste your analysis here.">' + esc(S.n[key] || "") + '</textarea><p class="muted"><span id="wc">0</span> words. Saved automatically.' + (COACH_ON ? " When you submit, your coach reviews your response within 24 hours and replies on this page." : "") + '</p>' + (COACH_ON ? '<div class="coach" id="coachBox"></div>' : "");
     h += '<h2>Check your work against the rubric</h2><p class="muted">Tick each criterion your response meets. All criteria must be met to submit.</p><ul class="rubric">';
     a.rubric.forEach(function (r, i) { h += '<li><label><input type="checkbox" class="rb" ' + (sub ? "checked" : "") + "> " + esc(r) + "</label></li>"; });
     h += '</ul><div class="lesson-end"><button class="btn" id="asgSubmit">' + (sub ? "Update submission" : "Submit assignment") + '</button> <button class="btn btn-2" id="asgDl">Download my response</button><p class="muted" id="asgMsg" role="status"></p></div>';
@@ -429,6 +447,8 @@
     function count() { wc.textContent = (ta.value.trim().match(/\S+/g) || []).length; }
     count();
     ta.oninput = function () { count(); S.n[key] = ta.value; clearTimeout(ta._t); ta._t = setTimeout(save, 500); };
+    var coachOpts = { key: key, kind: "assignment", title: "Module " + m.number + " assignment: " + a.title, auto: true, getAnswer: function () { return { text: ta.value }; } };
+    if (COACH_ON) window.COACH.mount(document.getElementById("coachBox"), coachOpts);
     document.getElementById("asgSubmit").onclick = function () {
       var words = (ta.value.trim().match(/\S+/g) || []).length;
       var all = Array.prototype.every.call($app.querySelectorAll(".rb"), function (c) { return c.checked; });
@@ -436,6 +456,11 @@
       if (words < 150) { msg.textContent = "Your response has " + words + " words. Aim for at least 300."; return; }
       if (!all) { msg.textContent = "Revise your response until it meets every rubric criterion, then tick each one."; return; }
       S.s[m.id] = { t: new Date().toISOString().slice(0, 10), w: words }; save();
+      if (COACH_ON) {
+        msg.textContent = "Submitting\u2026";
+        window.COACH.send(coachOpts).then(function (t) { msg.textContent = "Submitted. Well done. Your coach will review it within 24 hours and reply on this page. You can carry on with the next module meanwhile."; var cb = document.getElementById("coachBox"); if (cb && cb._redraw) cb._redraw(); });
+        return;
+      }
       msg.textContent = "Submitted. Well done.";
       setTimeout(function () { viewModule(m.id); go("#/module/" + m.id); }, 900);
     };
@@ -449,10 +474,10 @@
   function viewGrades() {
     renderNav("grades");
     var g = grades(), w = CFG.weights;
-    var h = RECERT ? '<h1>Grades</h1><p class="lead">Your renewal grade combines the practice portfolio and the recertification exam. The portfolio counts in full once submitted, because you can only submit it when it meets every rubric criterion.</p><table class="tbl"><thead><tr><th>Component</th><th>Weight</th><th>Status</th><th>Score</th></tr></thead><tbody>' : '<h1>Grades</h1><p class="lead">Your certification grade combines four components. Assignments and the capstone count in full once submitted, because you can only submit them when they meet every rubric criterion.</p><table class="tbl"><thead><tr><th>Component</th><th>Weight</th><th>Status</th><th>Score</th></tr></thead><tbody>';
+    var h = RECERT ? '<h1>Grades</h1><p class="lead">Your renewal grade combines the practice portfolio and the recertification exam. The portfolio counts in full once submitted, because you can only submit it when it meets every rubric criterion.</p><table class="tbl"><thead><tr><th>Component</th><th>Weight</th><th>Status</th><th>Score</th></tr></thead><tbody>' : '<h1>Grades</h1><p class="lead">Your certification grade combines four components. ' + (CAP_REVIEW ? "Assignments count in full once submitted. The capstone counts in full once your coach approves it, which needs every rubric criterion at 3 (Proficient) or higher." : "Assignments and the capstone count in full once submitted, because you can only submit them when they meet every rubric criterion.") + '</p><table class="tbl"><thead><tr><th>Component</th><th>Weight</th><th>Status</th><th>Score</th></tr></thead><tbody>';
     if (!RECERT) h += "<tr><td>Module quizzes</td><td>" + w.quiz + "%</td><td>" + g.quizTaken + " of " + g.quizTotal + " taken</td><td>" + (g.quizAvg == null ? "&ndash;" : g.quizAvg + "%") + "</td></tr>";
     if (!RECERT) h += "<tr><td>Assignments</td><td>" + w.assignment + "%</td><td>" + g.asgDone + " of " + g.asgTotal + " submitted</td><td>" + (g.asgPct == null ? "&ndash;" : g.asgPct + "%") + "</td></tr>";
-    h += "<tr><td>" + esc(CAP.title) + "</td><td>" + w.capstone + "%</td><td>" + (S.c ? "Submitted " + esc(S.c.t) : (capUnlocked() ? "Open" : "Opens after Module " + MODULES[MODULES.length - 1].number)) + "</td><td>" + (S.c ? "100%" : "&ndash;") + "</td></tr>";
+    h += "<tr><td>" + esc(CAP.title) + "</td><td>" + w.capstone + "%</td><td>" + (S.c ? (capInReview() ? (S.c.rev ? "Revise and resubmit" : "Under review (submitted " + esc(S.c.t) + ")") : (CAP_REVIEW ? "Approved " + esc(S.c.ok) : "Submitted " + esc(S.c.t))) : (capUnlocked() ? "Open" : "Opens after Module " + MODULES[MODULES.length - 1].number)) + "</td><td>" + (capDone() ? "100%" : "&ndash;") + "</td></tr>";
     h += "<tr><td>" + esc(EXAM.title) + "</td><td>" + w.exam + "%</td><td>" + (S.x ? (S.x.rem ? (RECERT ? "Module review needed" : "Quiz review needed") : S.x.n + " of " + CFG.examAttempts + " attempts used") : (examUnlocked() ? "Open" : "Opens after the capstone")) + "</td><td>" + (g.examBest == null ? "&ndash;" : g.examBest + "%" + (g.examBest >= CFG.passMark ? " &#10003;" : "")) + "</td></tr>";
     h += '<tr class="total"><td><strong>Final grade</strong></td><td>100%</td><td>' + (RECERT ? "Both components" : "All four components") + '</td><td><strong>' + (g.courseGrade == null ? "&ndash;" : g.courseGrade + "%") + "</strong></td></tr></tbody></table>";
     h += "<h2>By module</h2><table class=\"tbl\"><thead><tr><th>Module</th><th>Lessons</th><th>Quiz (best)</th><th>Attempts</th><th>Assignment</th></tr></thead><tbody>";
@@ -638,6 +663,7 @@
     CAP.rubric.forEach(function (r) { h += '<tr><th scope="row">' + esc(r.name) + '</th>' + r.d.map(function (x) { return "<td>" + esc(x) + "</td>"; }).join("") + '</tr>'; });
     h += '</tbody></table></div>';
 
+    if (CAP_REVIEW) h += '<div class="panel"><h2>How your capstone is reviewed</h2><p>When you submit, the Academy\u2019s coach reviews your capstone against the rubric within 24 hours. If every criterion is at 3 (Proficient) or higher, it\u2019s approved and the certification exam opens. If not, you\u2019ll get specific notes on what to revise, and you can resubmit.</p></div><div class="coach" id="coachBox"></div>';
     h += '<h2>Your capstone</h2><form id="capForm" class="cap-form" novalidate><p class="muted">Everything you type is saved automatically, so you can work on it over several sittings.</p>';
     function inp(k, label, type, extra) { return '<label class="fld"><span>' + label + '</span><input id="cap-' + k + '" data-k="' + k + '" type="' + (type || "text") + '" value="' + esc(d[k] || "") + '"' + (extra || "") + '></label>'; }
     h += '<div class="grid-2">' + inp("title", "Segment title") + inp("setting", "Delivery setting (in person, virtual or hybrid)") + '</div>';
@@ -661,7 +687,7 @@
     h += '<label class="fld"><span>Reflection</span><small class="muted">At least 300 words.</small><ul class="muted small">' + CAP.reflection.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + '</ul><textarea data-k="refl" rows="12">' + esc(d.refl || "") + '</textarea><small class="muted"><span class="wc" data-for="refl">0</span> words</small></label>';
     h += '<label class="fld"><span>My next 90 days as a trainer: what I will practice, who will support me and how I will check progress</span><textarea data-k="next" rows="5">' + esc(d.next || "") + '</textarea></label>';
     h += '<ul class="rubric">' + CAP.confirms.map(function (c) { return '<li><label><input type="checkbox" class="cap-ok"' + (sub ? " checked" : "") + '> ' + esc(c) + '</label></li>'; }).join("") + '</ul>';
-    h += '<div class="lesson-end"><button class="btn" id="capSubmit">' + (sub ? "Update my submission" : "Submit my capstone") + '</button> <button type="button" class="btn btn-2" id="capDl">Download my submission packet</button><p class="muted" id="capMsg" role="status"></p></div></form>';
+    h += '<div class="lesson-end"><button class="btn" id="capSubmit">' + (sub ? (capInReview() ? (S.c.rev ? "Resubmit my capstone" : "Update my submission") : "Update my submission") : (CAP_REVIEW ? "Submit my capstone for review" : "Submit my capstone")) + '</button> <button type="button" class="btn btn-2" id="capDl">Download my submission packet</button><p class="muted" id="capMsg" role="status"></p></div></form>';
     $app.innerHTML = h; window.scrollTo(0, 0);
 
     var f = document.getElementById("capForm");
@@ -676,6 +702,12 @@
     counts(d);
     f.oninput = function () { var o = collect(); counts(o); document.getElementById("capMsg").textContent = ""; clearTimeout(f._t); f._t = setTimeout(save, 600); };
     f.onchange = f.oninput;
+    var capCoach = { key: "cap", kind: "capstone", title: CAP.title, auto: true, getAnswer: function () {
+      var o = collect(), secs = {};
+      CAP.sections.forEach(function (sec) { secs[sec.k] = o[sec.k] || ""; });
+      return { title: o.title || "", setting: o.setting || "", sections: secs, rehearsalMinutes: o.mins || "", rehearsalDate: o.date || "", rehearsal: o.reh || "", self: o.sc, evidence: o.ev, reflection: o.refl || "", next90: o.next || "" };
+    } };
+    if (CAP_REVIEW) window.COACH.mount(document.getElementById("coachBox"), capCoach);
     f.onsubmit = function (e) {
       e.preventDefault();
       var o = collect(), msg = document.getElementById("capMsg"), err = [];
@@ -688,9 +720,19 @@
       if (words(o.next) < 30) err.push("a 90-day plan of at least 30 words");
       if (!Array.prototype.every.call(f.querySelectorAll(".cap-ok"), function (c) { return c.checked; })) err.push("every confirmation ticked");
       if (err.length) { msg.textContent = "Before you submit, please add " + err.join("; ") + "."; return; }
-      S.c = { t: new Date().toISOString().slice(0, 10), title: o.title.trim(), mins: mm, sc: o.sc };
+      S.c = { t: new Date().toISOString().slice(0, 10), title: o.title.trim(), mins: mm, sc: o.sc };   // a resubmission clears any earlier approval or revise note
       save();
       SCORM.comment("Capstone submitted " + S.c.t + ": \"" + S.c.title + "\" (rehearsed in " + mm + " min). Self-scores: " + CAP.rubric.map(function (r, i) { return r.name + " " + o.sc[i]; }).join("; ") + ".");
+      if (CAP_REVIEW) {
+        msg.textContent = "Submitting\u2026";
+        window.COACH.send(capCoach).then(function (t) {
+          msg.textContent = /^Submitted/.test(t) ? "Submitted for review. Your coach reviews your capstone within 24 hours. The certification exam opens as soon as it\u2019s approved." : t;
+          var cb = document.getElementById("coachBox"); if (cb && cb._redraw) cb._redraw();
+        });
+        renderNav("capstone");
+        document.getElementById("capSubmit").textContent = "Update my submission";
+        return;
+      }
       msg.textContent = "Submitted. Well done. The certification exam is now open. If your organization reviews capstones, download your submission packet and share it as they ask.";
       renderNav("capstone");
       document.getElementById("capSubmit").textContent = "Update my submission";
@@ -735,7 +777,7 @@
 
   function viewExam() {
     renderNav("exam");
-    if (!examUnlocked()) { $app.innerHTML = lockedPanel(EXAM.title, RECERT ? "The recertification exam opens after you complete " + allModsText() + " and submit your practice portfolio." : "The certification exam opens after you complete all nine modules and submit your capstone."); return; }
+    if (!examUnlocked()) { $app.innerHTML = lockedPanel(EXAM.title, RECERT ? "The recertification exam opens after you complete " + allModsText() + " and submit your practice portfolio." : (capInReview() ? (S.c.rev ? "The certification exam opens once your capstone is approved. Your coach asked for some revisions: see the notes on the capstone page, then resubmit." : "The certification exam opens as soon as your coach approves your capstone. Reviews are done within 24 hours of submitting.") : "The certification exam opens after you complete all nine modules and submit your capstone" + (CAP_REVIEW ? " and it is approved." : "."))); return; }
     if (S.x && !examPassed() && S.x.n >= CFG.examAttempts && !S.x.rem) { startRemediation(); save(); }
     var rec = S.x || { n: 0, b: 0 }, left = CFG.examAttempts - rec.n, wait = examWaitLeft();
     var h = '<p class="crumb"><a href="#/">Dashboard</a> / ' + esc(EXAM.title) + '</p><h1>' + esc(EXAM.title) + '</h1>';
@@ -808,8 +850,114 @@
     renderNav("help");
     $app.innerHTML = '<h1>Help</h1><div class="prose"><h2>Saving your progress</h2><p>' + (WEBSITE ? 'Your progress saves to your Academy account as you go, so you can continue on any device after you log in.</p><p>' : '') + 'When this course runs inside a learning management system, your progress is saved there. When you open it directly in a browser, progress is saved in that browser on this device.</p><h2>Moving through the program</h2><p>Lessons unlock in order. Each module unlocks when the previous module is complete: every lesson, a passing quiz score and a submitted assignment.</p><h2>Accessibility</h2><p>Every video has a full transcript, and every narrated lesson has its script. The course works with a keyboard and screen readers. Use your browser zoom to enlarge text.</p><h2>Certification</h2><p>Certificates are valid for ' + CFG.certValidYears + ' years. Keep your certification ID: you will use it to access continuing education and the recertification exam.</p><p class="note">' + esc(CFG.programName) + ' is offered by the ' + esc(CFG.orgName) + '. The program is aligned with the Talent Development Capability Model of the Association for Talent Development (ATD). The ' + esc(CFG.orgName) + ' is independent and is not affiliated with, certified, accredited or endorsed by the Association for Talent Development.</p><p class="muted">Version ' + esc(CFG.version) + (SCORM.connected ? " &middot; Connected to LMS (SCORM " + SCORM.version + ")" : " &middot; Standalone mode") + '</p><button class="btn btn-2" id="resetAll">Reset my progress on this device</button></div>';
     document.getElementById("resetAll").onclick = function () {
-      if (window.confirm("Erase all progress saved on this device?")) { S = { v: 1, l: {}, q: {}, s: {}, n: {}, k: {}, sa: null, c: null, x: null, cert: null, name: "" }; save(); go("#/"); }
+      if (window.confirm("Erase all progress saved on this device?")) { S = { v: 1, p: {}, l: {}, q: {}, s: {}, n: {}, k: {}, sa: null, c: null, x: null, cert: null, name: "" }; save(); go("#/"); }
     };
+  }
+
+  // ---------- scenario practice ----------
+  function lookupHtml(ids) {
+    var out = [];
+    (ids || []).forEach(function (lid) {
+      GUIDE.filter(function (g) { return (g.lessons || []).indexOf(lid) > -1; }).forEach(function (g) {
+        var a = '<a class="chip" href="#/guide/' + g.id + '">' + esc(g.title) + '</a>';
+        if (out.indexOf(a) < 0) out.push(a);
+      });
+    });
+    if (!out.length) (ids || []).forEach(function (lid) {
+      var l = lesson(lid);
+      if (l) out.push('<a class="chip chip-2" href="#/lesson/' + l.id + '">Lesson ' + l.module.number + "." + (l.index + 1) + " " + esc(l.title) + '</a>');
+    });
+    return out.length ? '<p class="lookup"><span>Look it up:</span> ' + out.join(" ") + "</p>" : "";
+  }
+  function viewScenarios(id) {
+    var m = mod(id);
+    if (!m || !m.built || !m.scenarios) return go("#/");
+    if (!OPEN && !lessonsDone(m)) return go("#/module/" + m.id);
+    renderNav(m.id, "scen");
+    var done = scenDone(m), answered = {};
+    var h = '<p class="crumb"><a href="#/">Dashboard</a> / <a href="#/module/' + m.id + '">Module ' + m.number + "</a> / Scenario practice</p>";
+    h += "<h1>Module " + m.number + ": Scenario practice</h1>";
+    h += '<div class="meta"><span>' + m.scenarios.length + " scenarios</span><span>About 10 min</span><span>Not graded</span>" + (done ? '<span class="ok">Completed</span>' : "") + "</div>";
+    h += '<p class="lead">Real situations from classrooms and virtual sessions. Choose what you would do, then read the feedback on your choice. Try other options as often as you like: every option explains why it works or falls short.</p>';
+    if (GUIDE.length) h += '<p class="muted">Stuck? Use the <a href="#/guide">Field Guide</a> or the "Look it up" links under each scenario.</p>';
+    m.scenarios.forEach(function (sc, si) {
+      var order = REVIEWER ? sc.options.map(function (_, i) { return i; }) : shuffle(sc.options.map(function (_, i) { return i; }));
+      h += '<fieldset class="q scen" data-s="' + si + '"><legend><span class="scen-tag">' + esc(sc.setting) + '</span> <span class="qn">' + (si + 1) + ".</span> " + esc(sc.title) + "</legend>";
+      h += '<p class="scen-sit">' + esc(sc.situation) + '</p><p class="scen-q"><strong>' + esc(sc.question) + "</strong></p>";
+      order.forEach(function (oi) { var o = sc.options[oi]; h += '<label class="opt' + (REVIEWER && o.best ? " key-opt" : "") + '"><input type="radio" name="sc' + si + '" value="' + oi + '"> <span>' + esc(o.t) + "</span></label>"; });
+      h += '<div class="q-actions"><button type="button" class="btn btn-2 sc-check">Check my choice</button></div><div class="fb" role="status" aria-live="polite"></div>';
+      h += lookupHtml(sc.lookup) + "</fieldset>";
+    });
+    var nextHref = m.quiz ? "#/quiz/" + m.id : (m.assignment ? "#/assignment/" + m.id : "#/module/" + m.id);
+    h += '<div class="lesson-end"><button class="btn" id="scDone" ' + (done ? "" : "disabled") + ">" + (m.quiz ? "Continue to the module quiz" : "Continue") + '</button><p class="muted" id="scHint">' + (done ? "" : "Check a choice on every scenario to continue.") + "</p></div>";
+    $app.innerHTML = h;
+    window.scrollTo(0, 0);
+    Array.prototype.forEach.call($app.querySelectorAll(".sc-check"), function (btn) {
+      btn.onclick = function () {
+        var fs = btn.closest(".scen"), si = +fs.dataset.s, sc = m.scenarios[si];
+        var sel = fs.querySelector("input:checked"), fb = fs.querySelector(".fb");
+        if (!sel) { fb.className = "fb warn"; fb.textContent = "Choose an option first."; return; }
+        var o = sc.options[+sel.value], best = sc.options.filter(function (x) { return x.best; })[0];
+        answered[si] = true;
+        fb.className = "fb " + (o.best ? "good" : "bad");
+        var why = function (x) { return esc(x.fb.replace(/^(Best|Strong) choice\.\s*/, "")); };
+        fb.innerHTML = "<strong>" + (o.best ? "Best choice." : "Not the best option.") + "</strong> " + why(o) +
+          (o.best ? "" : '<details class="best"><summary>Show the best option</summary><p><strong>' + esc(best.t) + "</strong> " + why(best) + "</p></details>");
+        if (!done && Object.keys(answered).length === m.scenarios.length) {
+          done = true; S.p[m.id] = new Date().toISOString().slice(0, 10); save();
+          document.getElementById("scDone").disabled = false; document.getElementById("scHint").textContent = "";
+          renderNav(m.id, "scen");
+        }
+      };
+    });
+    document.getElementById("scDone").onclick = function () { go(nextHref); };
+  }
+
+  // ---------- Trainer's Field Guide ----------
+  function guideCard(g, open) {
+    var m = g.module, ahead = !OPEN && !moduleUnlocked(m);
+    var h = '<details class="g-card" id="g-' + g.id + '" data-mod="' + m.id + '"' + (open ? " open" : "") + '><summary><span class="g-title">' + esc(g.title) + '</span><span class="g-mod">Module ' + m.number + (ahead ? " &middot; coming up" : "") + "</span></summary>";
+    h += '<div class="g-body"><p class="g-what">' + g.what + "</p>";
+    if (g.when) h += "<h3>When to use it</h3><p>" + g.when + "</p>";
+    if (g.parts) h += "<h3>" + esc(g.partsTitle || "How it works") + "</h3>" + g.parts;
+    if (g.mistakes && g.mistakes.length) h += "<h3>Common mistakes</h3><ul>" + g.mistakes.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul>";
+    if (g.example) h += '<div class="g-ex"><strong>Example' + (g.example.setting ? " (" + esc(g.example.setting) + ")" : "") + ":</strong> " + g.example.text + "</div>";
+    var ls = (g.lessons || []).map(lesson).filter(Boolean);
+    if (ls.length) h += '<p class="g-links">Full lesson: ' + ls.map(function (l) { return '<a href="#/lesson/' + l.id + '">' + l.module.number + "." + (l.index + 1) + " " + esc(l.title) + "</a>"; }).join(" &middot; ") + "</p>";
+    return h + "</div></details>";
+  }
+  function viewGuide(openId) {
+    if (!GUIDE.length) return go("#/");
+    renderNav("guide");
+    var mods = MODULES.filter(function (m) { return m.built && m.guide && m.guide.length; });
+    var h = '<p class="crumb"><a href="#/">Dashboard</a> / Field Guide</p><h1>Trainer&#39;s Field Guide</h1>';
+    h += '<p class="lead">Quick reference for every model and technique in the program: what it is, when to use it, the steps, common mistakes and an example. Use it during lessons and scenario practice, and keep it handy on the job. It stays open during quizzes and the exam too: knowing where to look things up is part of the job.</p>';
+    h += '<div class="g-tools no-print"><label class="sr-only" for="gq">Search the Field Guide</label><input id="gq" type="search" placeholder="Search, for example: feedback, virtual, objectives" autocomplete="off">';
+    h += '<label class="sr-only" for="gm">Filter by module</label><select id="gm"><option value="">All modules</option>' + mods.map(function (m) { return '<option value="' + m.id + '">Module ' + m.number + ": " + esc(m.title) + "</option>"; }).join("") + "</select>";
+    h += '<button type="button" class="btn btn-2" id="gPrint">Print the guide</button></div><p class="muted" id="gCount" aria-live="polite"></p><div id="gList">';
+    mods.forEach(function (m) {
+      h += '<section class="g-sec" data-mod="' + m.id + '"><h2>Module ' + m.number + ": " + esc(m.title) + "</h2>" + m.guide.map(function (g) { return guideCard(g, g.id === openId); }).join("") + "</section>";
+    });
+    h += "</div>";
+    $app.innerHTML = h;
+    var q = document.getElementById("gq"), sel = document.getElementById("gm"), cnt = document.getElementById("gCount");
+    function text(el) { return el.textContent.toLowerCase(); }
+    function filter() {
+      var words = q.value.toLowerCase().split(/\s+/).filter(Boolean), mv = sel.value, shown = 0;
+      Array.prototype.forEach.call($app.querySelectorAll(".g-card"), function (c) {
+        var g = GUIDE.filter(function (x) { return "g-" + x.id === c.id; })[0];
+        var hay = text(c) + " " + (g.tags || []).join(" ").toLowerCase();
+        var ok = (!mv || c.dataset.mod === mv) && words.every(function (w) { return hay.indexOf(w) > -1; });
+        c.hidden = !ok; if (ok) shown++;
+        if (words.length) c.open = ok;
+      });
+      Array.prototype.forEach.call($app.querySelectorAll(".g-sec"), function (s) { s.hidden = !s.querySelector(".g-card:not([hidden])"); });
+      cnt.textContent = (words.length || mv) ? shown + (shown === 1 ? " entry" : " entries") + " found" : GUIDE.length + " entries";
+    }
+    q.oninput = filter; sel.onchange = filter; filter();
+    document.getElementById("gPrint").onclick = function () { Array.prototype.forEach.call($app.querySelectorAll(".g-card"), function (c) { c.open = true; }); window.print(); };
+    var target = openId && document.getElementById("g-" + openId);
+    if (target) target.scrollIntoView(); else window.scrollTo(0, 0);
   }
 
   // ---------- router ----------
@@ -818,6 +966,8 @@
     if (RECERT && !REVIEWER && !S.rc && !S.cert && p[0] !== "help") return viewGate();
     switch (p[0]) {
       case "module": return viewModule(p[1]);
+      case "scenarios": return viewScenarios(p[1]);
+      case "guide": return viewGuide(p[1]);
       case "lesson": return viewLesson(p[1]);
       case "quiz": return viewQuiz(p[1]);
       case "assignment": return viewAssignment(p[1]);
@@ -829,6 +979,17 @@
       default: return viewDashboard();
     }
   }
+  // Coach: pick up a capstone decision made since the last visit, and show new feedback on the dashboard.
+  function coachSync() {
+    if (!COACH_ON) return;
+    if (CAP_REVIEW && S.c && !S.c.ok) window.COACH.capStatus().then(function (st) {
+      if (!st.row || !S.c || st.row.requestedAt.slice(0, 10) < S.c.t) return;   // decision is for an older submission
+      if (st.status === "pass") { S.c.ok = (st.row.reviewedAt || "").slice(0, 10); delete S.c.rev; save(); route(); }
+      else if (st.status === "revise" && !S.c.rev) { S.c.rev = (st.row.reviewedAt || "").slice(0, 10); save(); route(); }
+    });
+  }
+  var _dash = viewDashboard;
+  viewDashboard = function () { _dash(); if (COACH_ON) window.COACH.news(document.getElementById("coachNews"), function (r) { return r.itemKey === "cap" ? "#/capstone" : /^asg-/.test(r.itemKey) ? "#/assignment/" + r.itemKey.slice(4) : "#/lesson/" + r.itemKey; }); };
   document.getElementById("brandName").textContent = CFG.programName;
   var bo = document.getElementById("brandOrg"); if (bo) bo.textContent = CFG.orgName;
   // Website edition: a way back to the Academy site from the course header.
@@ -865,5 +1026,6 @@
   window.addEventListener("beforeunload", function () { save(); SCORM.finish(); });
   window.addEventListener("pagehide", function () { save(); SCORM.finish(); });
   route();
+  coachSync();
   report();
 })();

@@ -3,7 +3,7 @@ COURSE.addModule({
   id: "m2",
   number: 2,
   title: "How Adults Learn",
-  minutes: 150,
+  minutes: 160,
   summary: "How adults learn and what that means for your design: andragogy, Kolb, Mezirow, the major learning theories, and the research on memory.",
   capabilities: ["Learning Sciences", "Instructional Design", "Training Delivery & Facilitation"],
   objectives: [
@@ -24,7 +24,7 @@ COURSE.addModule({
         "Describe five core principles of how adults learn.",
         "Identify a design choice that respects each principle."
       ],
-      media: { type: "video", src: "media/video/m2-l1-principles.mp4", duration: "2:31", transcript: `<p>Have you ever stopped and asked yourself, 'Am I learning right now?' Probably not. It's not something we consciously do, is it? Learning, for the most part, is like breathing – an automatic reflex.</p>
+      media: { type: "video", src: "media/video/m2-l1-principles.mp4", duration: "2:29", transcript: `<p>Have you ever stopped and asked yourself, 'Am I learning right now?' Probably not. It's not something we consciously do, is it? Learning, for the most part, is like breathing – an automatic reflex.</p>
 <p>But when you think about it, we learn for specific reasons. Whether it's to acquire a new skill, solve a problem, or simply expand our knowledge, there's always a purpose behind it.</p>
 <p>As trainers, we'll encounter a diverse range of individuals in our sessions. Some will be there by choice, driven by their own curiosity and desire to learn. Others might have been sent, perhaps reluctantly, by their managers. Regardless of their reasons, they are there. And it's our responsibility to acknowledge and respect those reasons.</p>
 <p>To create a truly effective learning environment, we must embrace five core principles about how adults learn.</p>
@@ -68,7 +68,7 @@ COURSE.addModule({
         "Name and explain Knowles' six andragogical assumptions.",
         "Translate each assumption into a design decision."
       ],
-      media: { type: "video", src: "media/video/m2-l2-andragogy.mp4", duration: "5:05", transcript: `<p>Why is this understanding so critical, especially when working with adults? Consider the unique characteristics that define adult learners. They aren't blank slates. They arrive at our training sessions with a rich tapestry of prior experiences, established beliefs, and often, clearly defined personal and professional goals. To ignore these unique attributes in our training design is akin to trying to fit a square peg into a round hole – it leads to disengagement, frustration, and ultimately, hinders the learning process.</p>
+      media: { type: "video", src: "media/video/m2-l2-andragogy.mp4", duration: "4:35", transcript: `<p>Why is this understanding so critical, especially when working with adults? Consider the unique characteristics that define adult learners. They aren't blank slates. They arrive at our training sessions with a rich tapestry of prior experiences, established beliefs, and often, clearly defined personal and professional goals. To ignore these unique attributes in our training design is akin to trying to fit a square peg into a round hole – it leads to disengagement, frustration, and ultimately, hinders the learning process.</p>
 <p>Our first crucial stop is Andragogy, a term championed by the insightful Malcolm Knowles. Often contrasted with pedagogy – the art and science of teaching children – andragogy underscores the fundamental differences between adult and child learners and outlines the specific conditions under which adults thrive in a learning environment. Think about it: as adults, we are accustomed to taking charge of our lives, making our own decisions, and being responsible for our actions. This inherent sense of self-direction profoundly influences how we approach learning.</p>
 <p>The guiding principles of andragogy start with the imperative of "why." Adults have a deep-seated need to understand the relevance and benefit of what they are learning. They ask, "Why do I need to know this?" As Learning and Development professionals, it is our responsibility to clearly articulate the value proposition of our training, connecting it directly to their needs, challenges, and aspirations. The "what's in it for me?" factor is not selfish; it's a fundamental driver for adult engagement. Next is the self-directed learner. Adults possess a well-developed self-concept of being autonomous and responsible individuals. They prefer to be treated as such in the learning process. This translates to a desire for autonomy, choice, and control over their learning journey. Our training designs should, where possible, offer pathways for self-direction and empower learners to take ownership of their development. Then we have the rich tapestry of experience. Unlike younger learners, adults bring a vast and varied reservoir of prior experiences, knowledge, skills, and even biases to the learning environment. This experience can be an invaluable asset, providing a rich context for understanding new concepts and fostering peer-to-peer learning. However, it can also be a source of resistance if new information clashes with deeply held beliefs. Effective Learning and Development leverages this experience, creating opportunities for sharing, reflection, and the integration of new knowledge with existing frameworks. Another key principle is the urgency of readiness. Adults become truly ready to learn when they perceive a genuine need to know or be able to do something to effectively navigate real-life situations. Training that is timely and directly addresses their current challenges or future aspirations will be far more readily embraced than abstract or theoretical concepts presented in isolation. We also have the problem-centered orientation. Adults are typically more motivated by learning that is directly applicable to solving problems they encounter in their work or personal lives, rather than learning that is purely subject-centered or theoretical. Our training should focus on practical applications, case studies, and real-world scenarios that allow learners to immediately see the relevance and utility of what they are learning. Finally, a crucial aspect is the power of intrinsic motivation. While external rewards and recognition can play a role, the most powerful and sustainable drivers for adult learning are often intrinsic – the desire for job satisfaction, increased self-esteem, improved quality of life, and personal and professional growth. Our training should tap into these internal motivators by fostering a sense of purpose, accomplishment, and personal relevance. Translating andragogy into actionable Learning and Development strategies means that when we design training, we should strive to clearly articulate the learning objectives and the tangible benefits for the participants. We should create opportunities for learners to share their experiences, perspectives, and insights. We should incorporate elements of choice and control over the learning process, such as selecting topics, learning activities, or pacing. We should focus on practical applications, problem-solving exercises, and real-world case studies. We should explicitly connect the learning content to the learners' current roles, responsibilities, and future career aspirations. And we must cultivate a learning environment characterized by mutual respect, collaboration, and open communication.</p>` },
       read: `<p><strong>Andragogy</strong> is the term Malcolm Knowles popularized in the United States for the art and science of helping adults learn. He contrasted it with <em>pedagogy</em>, the teaching of children. Knowles later described the two as ends of a continuum rather than opposites: the right approach depends on the learner and the situation, not only on age.</p>
@@ -110,7 +110,7 @@ COURSE.addModule({
         "Describe the four stages of Kolb's experiential learning cycle.",
         "Structure an activity and debrief that moves learners through all four stages."
       ],
-      media: { type: "video", src: "media/video/m2-l3-kolb.mp4", duration: "2:59", transcript: `<p>Our next vital stop on this journey is David Kolb's Experiential Learning Theory. This powerful framework emphasizes that learning is not a passive reception of information but rather an active process of constructing knowledge through the transformation of experience. It's about learning by doing and, crucially, reflecting on what we've done.</p>
+      media: { type: "video", src: "media/video/m2-l3-kolb.mp4", duration: "2:54", transcript: `<p>Our next vital stop on this journey is David Kolb's Experiential Learning Theory. This powerful framework emphasizes that learning is not a passive reception of information but rather an active process of constructing knowledge through the transformation of experience. It's about learning by doing and, crucially, reflecting on what we've done.</p>
 <p>Kolb's theory outlines a cyclical process with four distinct stages. First, Concrete Experience , which involves having a new experience or encountering a fresh perspective on an existing one. In a training context, this could be participating in a hands-on activity, engaging in a simulation, working through a case study, or even having a powerful interaction with a colleague. Second is Reflective Observation. This crucial stage involves stepping back from the experience and thoughtfully reflecting on what occurred. Learners consider what they observed, their own reactions, the outcomes, and the perspectives of others involved. This is where the initial experience begins to be processed and analyzed. Third is Abstract Conceptualization. Based on the reflections, learners begin to form abstract concepts, generalizations, or principles. They strive to make sense of their experience, identify patterns, and draw meaningful conclusions. This is where the "aha!" moments often occur as learners connect their experience to broader frameworks and understandings. And finally, Active Experimentation. Learners take these newly formed concepts or generalizations and apply them to future situations. They test their validity, experiment with new approaches, and essentially put their learning into action. This active experimentation then leads to new concrete experiences, thus completing the cycle and initiating further learning. Practical implications for Learning and Development practitioners are significant. Embracing experiential learning in our training designs means consciously incorporating activities that allow learners to actively engage in hands-on tasks, simulations, role-playing exercises, and real-world problem-solving. It means dedicating time for structured reflection through individual journaling, group discussions, debriefing sessions, and feedback activities. It means facilitating the development of conceptual understanding by guiding learners to identify key takeaways, patterns, and principles from their experiences. And it means providing opportunities for learners to apply their new knowledge and skills in practical scenarios, both during the training and back on the job. This theory powerfully underscores the importance of moving beyond passive lectures and presentations. To truly engage adult learners and foster lasting understanding, we must create opportunities for them to actively participate, experience, and reflect on their learning.</p>` },
       read: `<p>David Kolb (1984) defined learning as "the process whereby knowledge is created through the transformation of experience." Learners do not simply receive information; they make sense of what they experience.</p>
 <h3>The four-stage cycle</h3>
@@ -147,7 +147,7 @@ COURSE.addModule({
         "Explain the core elements of Mezirow's transformational learning theory.",
         "Identify workplace programs where transformational learning applies and how to support it safely."
       ],
-      media: { type: "video", src: "media/video/m2-l4-mezirow.mp4", duration: "3:52", transcript: `<p>Our third and final foundational theory for today is Jack Mezirow's Transformational Learning. This theory delves into a deeper level of learning, focusing not just on acquiring new skills or knowledge, but on fundamental shifts in a learner's perspectives, beliefs, and assumptions about themselves and the world around them. Think about a time when your perspective on something significant changed dramatically. Perhaps it was a challenging experience, a powerful conversation, or exposure to a new way of thinking. This kind of profound shift is at the heart of transformational learning. Key elements of transformational learning begin with the disorienting dilemma. The process often begins with an experience that challenges a learner's existing worldview, assumptions, or understanding. This could be a surprising piece of feedback, a significant failure, exposure to a different culture, or any event that creates a sense of unease or cognitive dissonance. Then comes the central role of critical reflection. This is the engine of transformational learning. Learners engage in a deep and critical examination of their own assumptions, beliefs, and values. They question their validity, explore their origins, and consider alternative perspectives. This is not just surface-level reflection; it's a rigorous and often challenging process of self-inquiry. Another key element is the power of rational discourse. Engaging in open and honest dialogue with others, sharing diverse perspectives, and critically examining different viewpoints is a crucial catalyst for perspective transformation. Through constructive conversations, learners can test their own assumptions, gain new insights, and potentially reframe their understanding. And the ultimate outcome is perspective transformation. The goal of this process is a significant shift in the learner's understanding, leading to new ways of thinking, feeling, and acting. This transformation can involve changes in attitudes, values, beliefs, and even one's sense of self.</p>
+      media: { type: "video", src: "media/video/m2-l4-mezirow.mp4", duration: "3:39", transcript: `<p>Our third and final foundational theory for today is Jack Mezirow's Transformational Learning. This theory delves into a deeper level of learning, focusing not just on acquiring new skills or knowledge, but on fundamental shifts in a learner's perspectives, beliefs, and assumptions about themselves and the world around them. Think about a time when your perspective on something significant changed dramatically. Perhaps it was a challenging experience, a powerful conversation, or exposure to a new way of thinking. This kind of profound shift is at the heart of transformational learning. Key elements of transformational learning begin with the disorienting dilemma. The process often begins with an experience that challenges a learner's existing worldview, assumptions, or understanding. This could be a surprising piece of feedback, a significant failure, exposure to a different culture, or any event that creates a sense of unease or cognitive dissonance. Then comes the central role of critical reflection. This is the engine of transformational learning. Learners engage in a deep and critical examination of their own assumptions, beliefs, and values. They question their validity, explore their origins, and consider alternative perspectives. This is not just surface-level reflection; it's a rigorous and often challenging process of self-inquiry. Another key element is the power of rational discourse. Engaging in open and honest dialogue with others, sharing diverse perspectives, and critically examining different viewpoints is a crucial catalyst for perspective transformation. Through constructive conversations, learners can test their own assumptions, gain new insights, and potentially reframe their understanding. And the ultimate outcome is perspective transformation. The goal of this process is a significant shift in the learner's understanding, leading to new ways of thinking, feeling, and acting. This transformation can involve changes in attitudes, values, beliefs, and even one's sense of self.</p>
 <p>Implications for Learning and Development in fostering transformation, while not every training program aims for deep transformative change, understanding this theory can inform the design of learning experiences that encourage critical thinking and the questioning of established norms and assumptions. It means creating psychologically safe spaces for open dialogue, the sharing of diverse perspectives, and even constructive disagreement. It involves presenting challenging scenarios, case studies, and thought-provoking questions that prompt deep reflection. It requires facilitating the exploration of alternative viewpoints and encouraging learners to consider different ways of understanding the world. And it means providing support and guidance as learners navigate the potentially unsettling process of re-evaluating their core beliefs. This theory is particularly relevant for leadership development programs, diversity and inclusion training, ethics and values workshops, and any learning initiative that aims to foster significant personal and professional growth, empathy, and inclusivity within diverse work environments. As we've explored these initial theories, a powerful common thread emerges: the paramount importance of relevance and practical application for adult learners. They are not simply passive recipients of information; they actively seek meaning and connection to their own lives and goals. Simply presenting abstract theories or disconnected facts, without clear context or opportunities for practical application, is a surefire path to disengagement and ultimately, a failure to achieve meaningful learning outcomes.</p>` },
       read: `<p>Jack Mezirow's transformational learning theory (developed from 1978 onward) focuses on learning that changes how people see themselves and the world. It is less about adding knowledge and more about revising the assumptions, or "frames of reference," that shape how we interpret experience.</p>
 <h3>Core elements</h3>
@@ -187,7 +187,7 @@ COURSE.addModule({
         "Describe the behaviorist, cognitive and humanist approaches to training.",
         "Select the right approach, or blend, for a given learning goal."
       ],
-      media: { type: "video", src: "media/video/m2-l5-approaches.mp4", duration: "2:36", transcript: `<p>Think back to a time when you sat in a class, and no matter how hard you tried, the topic just wouldn't click. Frustration? Confusion? A desperate longing for answers? We've all been there.</p>
+      media: { type: "video", src: "media/video/m2-l5-approaches.mp4", duration: "2:37", transcript: `<p>Think back to a time when you sat in a class, and no matter how hard you tried, the topic just wouldn't click. Frustration? Confusion? A desperate longing for answers? We've all been there.</p>
 <p>Now, contrast that with a time when you truly excelled at learning something. How did that feel? Energized? Confident? Engaged?</p>
 <p>It wasn't that you were inherently less capable in one situation than the other. More likely, it was the learning approach used by the instructor.</p>
 <p>Effective trainers understand this fundamental truth: one size does not fit all when it comes to learning. They adapt, they diversify, they build variety into their approach. And fundamentally, they draw from three core learning approaches: Behaviorist, Cognitive, and Humanist.</p>
@@ -228,7 +228,7 @@ COURSE.addModule({
         "Explain the core ideas of cognitivism and constructivism.",
         "Apply strategies from each to a training design."
       ],
-      media: { type: "video", src: "media/video/m2-l6-cognitivism-constructivism.mp4", duration: "4:24", transcript: `<p>Our first stop today is Cognitivism. This theory marked a significant shift in how we understand learning. Instead of solely focusing on observable behaviors, cognitivism shines a light on the internal mental processes that underpin learning. Think of the learner's brain as a dynamic computer, actively taking in information, organizing it, storing it, and retrieving it when needed. The core idea here is that learning is about what's happening inside the learner's mind. It emphasizes processes like attention – that initial spark of focus; perception – how we interpret information; memory – both the fleeting short-term and the more permanent long-term storage; encoding – how we get information in; retrieval – how we get it back out; and problem-solving – how we apply what we know. For us in Learning and Development, understanding cognitivism means we must actively engage the learner's mind. This involves before we introduce anything new, we need to tap into what our learners already know. Think of it as building a bridge from their existing knowledge to the new information. We can do this through quick quizzes, brainstorming sessions, or simply asking them to share relevant experiences. We need to organize our content logically and clearly. Think clear headings, concise summaries, and visual aids. This helps the brain process and store information more efficiently. We need to provide opportunities for learners to actively process the information. Don't just lecture! Encourage them to summarize in their own words, create concept maps, or explain ideas to a partner. This active engagement strengthens understanding and retention. Using analogies and metaphors can be incredibly powerful. It's like creating mental shortcuts, connecting new, unfamiliar concepts to things they already understand. And finally, we need to think about memory. Strategies like repetition, spaced practice – revisiting information at intervals – and even using mnemonic devices can significantly improve how well learners remember what they've learned.</p>
+      media: { type: "video", src: "media/video/m2-l6-cognitivism-constructivism.mp4", duration: "3:59", transcript: `<p>Our first stop today is Cognitivism. This theory marked a significant shift in how we understand learning. Instead of solely focusing on observable behaviors, cognitivism shines a light on the internal mental processes that underpin learning. Think of the learner's brain as a dynamic computer, actively taking in information, organizing it, storing it, and retrieving it when needed. The core idea here is that learning is about what's happening inside the learner's mind. It emphasizes processes like attention – that initial spark of focus; perception – how we interpret information; memory – both the fleeting short-term and the more permanent long-term storage; encoding – how we get information in; retrieval – how we get it back out; and problem-solving – how we apply what we know. For us in Learning and Development, understanding cognitivism means we must actively engage the learner's mind. This involves before we introduce anything new, we need to tap into what our learners already know. Think of it as building a bridge from their existing knowledge to the new information. We can do this through quick quizzes, brainstorming sessions, or simply asking them to share relevant experiences. We need to organize our content logically and clearly. Think clear headings, concise summaries, and visual aids. This helps the brain process and store information more efficiently. We need to provide opportunities for learners to actively process the information. Don't just lecture! Encourage them to summarize in their own words, create concept maps, or explain ideas to a partner. This active engagement strengthens understanding and retention. Using analogies and metaphors can be incredibly powerful. It's like creating mental shortcuts, connecting new, unfamiliar concepts to things they already understand. And finally, we need to think about memory. Strategies like repetition, spaced practice – revisiting information at intervals – and even using mnemonic devices can significantly improve how well learners remember what they've learned.</p>
 <p>Next, we move to Constructivism. This theory takes an even more active and learner-centered stance. It says that learners don't just passively receive information; they actively build their own understanding and create their own meaning through their experiences and their interactions with the world around them. Think of learning as building a house, brick by brick, with the learner as the architect and the builder. Their experiences are the raw materials, and their reflection and interpretation are the tools they use to construct their understanding. Key principles of constructivism that are crucial for us are that learning is an active process of construction, not passive reception. Real-world experiences are paramount. Think hands-on activities, simulations, and tackling real problems. Social interaction is vital. Collaboration, discussions, and sharing different perspectives enrich the learning process. There isn't always one right answer. Constructivism acknowledges that different learners might construct different, yet valid, understandings based on their unique experiences. And learning is an ongoing journey of exploration and refinement. So, how do we apply this in Learning and Development? Design learning that involves real problem-solving and case studies. Let them grapple with challenges and find their own solutions, with our guidance. Encourage experimentation. Create a safe space where learners feel comfortable trying things out and even making mistakes – because that's often where the deepest learning happens. Facilitate group projects and discussions. Encourage peer-to-peer learning and the sharing of diverse viewpoints. Act as guides and mentors, not just lecturers. Our role is to facilitate their construction of knowledge, offering support and prompting critical thinking. Always provide opportunities for reflection. Ask learners what they learned, how it connects to their experiences, and what they might do differently in the future.</p>` },
       read: `<h3>Cognitivism</h3>
 <p>Cognitivism shifted attention from observable behavior to the mental processes behind it: attention, perception, memory, encoding, retrieval and problem-solving. It often uses the metaphor of the mind as an information processor.</p>
@@ -263,7 +263,7 @@ COURSE.addModule({
         "Explain Bandura's social learning theory, including modeling and self-efficacy.",
         "Describe humanist and connectivist principles and how they apply to modern L&D."
       ],
-      media: { type: "video", src: "media/video/m2-l7-social-humanism-connectivism.mp4", duration: "4:57", transcript: `<p>Our third theory is Albert Bandura's Social Learning Theory. This is a fascinating bridge between simply reacting to stimuli and the complex inner workings of the mind. It highlights that we learn not only by doing but also by watching others and seeing the consequences of their actions. Think about learning a new dance move. You might try it yourself, but you'll likely learn it much faster and more accurately by watching an experienced dancer demonstrate it first. Key aspects of social learning theory for us are that we learn by observing others – we call these people 'models'. Effective models are often those we admire, who are knowledgeable, or who are similar to us. We pay attention to what the model does and what happens as a result – this is 'vicarious reinforcement'. If we see someone being rewarded for a behavior, we're more likely to imitate it. If we see them being punished, we're less likely. However, it's not just about imitation. Our own mental processes – our attention, our ability to remember what we saw, our ability to physically reproduce the behavior, and our motivation – all play a crucial role in whether we actually learn and adopt the observed behavior. And a key concept here is 'self-efficacy' – our belief in our own ability to succeed. If we don't believe we can do something, we're less likely to even try to learn it. In Learning and Development, this means implementing strong mentorship and shadowing programs. Allow new hires to learn directly from experienced colleagues. Using demonstrations and role-playing effectively. Show them what good performance looks like. Highlighting success stories and positive outcomes. Make the benefits of learning clear and visible. Provide ample opportunities for practice and constructive feedback. This builds both skill and self-efficacy. Foster a collaborative environment where learners can observe and learn from each other's successes and even their mistakes.</p>
+      media: { type: "video", src: "media/video/m2-l7-social-humanism-connectivism.mp4", duration: "4:45", transcript: `<p>Our third theory is Albert Bandura's Social Learning Theory. This is a fascinating bridge between simply reacting to stimuli and the complex inner workings of the mind. It highlights that we learn not only by doing but also by watching others and seeing the consequences of their actions. Think about learning a new dance move. You might try it yourself, but you'll likely learn it much faster and more accurately by watching an experienced dancer demonstrate it first. Key aspects of social learning theory for us are that we learn by observing others – we call these people 'models'. Effective models are often those we admire, who are knowledgeable, or who are similar to us. We pay attention to what the model does and what happens as a result – this is 'vicarious reinforcement'. If we see someone being rewarded for a behavior, we're more likely to imitate it. If we see them being punished, we're less likely. However, it's not just about imitation. Our own mental processes – our attention, our ability to remember what we saw, our ability to physically reproduce the behavior, and our motivation – all play a crucial role in whether we actually learn and adopt the observed behavior. And a key concept here is 'self-efficacy' – our belief in our own ability to succeed. If we don't believe we can do something, we're less likely to even try to learn it. In Learning and Development, this means implementing strong mentorship and shadowing programs. Allow new hires to learn directly from experienced colleagues. Using demonstrations and role-playing effectively. Show them what good performance looks like. Highlighting success stories and positive outcomes. Make the benefits of learning clear and visible. Provide ample opportunities for practice and constructive feedback. This builds both skill and self-efficacy. Foster a collaborative environment where learners can observe and learn from each other's successes and even their mistakes.</p>
 <p>Moving to a more philosophical perspective, we encounter Humanism. This theory places the individual learner at the very center of the learning process, emphasizing their personal growth, their emotional well-being, and their drive towards self-actualization – becoming the best version of themselves. Think of learning as a journey of personal development, guided by the learner's own aspirations and needs. Key principles of humanism that resonate with Learning and Development are that learner autonomy is paramount. Adults want to have a say in their learning. Self-direction is key. They are capable of taking responsibility for their own learning goals. Learning is about holistic personal growth – intellectual, emotional, and social. Intrinsic motivation – that inner drive – is far more powerful than external rewards. And a positive self-concept and belief in one's potential are crucial for success. How do we bring humanism into our Learning and Development practices? Offer self-paced learning options and resources. Give learners control over their learning journey. Provide opportunities for them to set their own learning goals. Align learning with their individual aspirations. Create a supportive and non-judgmental learning environment. Foster trust and open communication. Focus on the development of the whole person. Consider not just skills but also attitudes and values. Act as facilitators who empower learners to take ownership of their development. Recognize and celebrate individual progress and achievements. In today's rapidly evolving, technology-driven world, Connectivism offers a vital and contemporary perspective on learning. It recognizes the profound impact of digital resources, online networks, and the ability to connect and learn from a vast array of sources. Think of learning as building connections within a vast network of information and people. Key ideas in connectivism for us are that learning is about forming connections – between people, information, and resources. Digital tools and online platforms are integral to learning. Knowledge isn't just inside our heads; it's distributed across these networks. Lifelong learning and the ability to adapt are crucial. And knowing where to find information and how to evaluate it is just as important as knowing the information itself. So, in Learning and Development, how do we embrace connectivism? Create online communities and platforms for collaboration and knowledge sharing. Encourage the use of digital tools and resources for learning and research. Facilitate the curation and sharing of relevant information within the organization. Promote digital literacy skills and critical evaluation of online sources. Foster a culture of continuous learning and encourage the building of professional networks.</p>` },
       read: `<h3>Social learning theory (Albert Bandura)</h3>
 <p>People learn by observing others (models) and the consequences of their behavior. Seeing someone rewarded makes us more likely to imitate them, which Bandura called <strong>vicarious reinforcement</strong>. Four processes determine whether observation becomes learning:</p>
@@ -300,8 +300,8 @@ COURSE.addModule({
         "Apply spacing, retrieval practice, interleaving, cognitive load management and elaboration.",
         "Explain why matching instruction to learning styles is not supported by evidence."
       ],
-      media: { type: "video", src: "media/video/m2-l8-evidence-based.mp4", duration: "1:59", transcript: `<p>Here's an uncomfortable truth about training. Within a few days, participants forget much of what we taught them, unless we design for memory on purpose. Back in the 1880s, Hermann Ebbinghaus measured how quickly new information fades. We call it the forgetting curve. The good news is that more than a century of research shows us how to flatten it.</p>
-<p>First, spacing. Learning that is spread out over time sticks far better than learning crammed into a single day. Instead of one long workshop, break it into shorter sessions, and bring the key ideas back a few days and a few weeks later.</p>
+      media: { type: "video", src: "media/video/m2-l8-evidence-based.mp4", duration: "2:11", transcript: `<p>Here's an uncomfortable truth about training. Within a few days, participants forget much of what we taught them, unless we design for memory on purpose. Back in the 1880s, Hermann Ebbinghaus measured how quickly new information fades. We call it the forgetting curve. The good news is that more than a century of research shows us how to flatten it.</p>
+<p>First, spacing. Learning that is spread out over time sticks far better than learning crammed into a single day. Instead of one long workshop, break it into shorter sessions, and bring the key ideas back a few days and a few weeks later. Your learners' biology helps here: sleep is when the brain consolidates new learning, so training spread over several days gets the benefit of several nights' sleep.</p>
 <p>Second, retrieval practice. Pulling information out of memory strengthens it more than reading it again. Quick quizzes, flashcards, and asking participants to explain an idea from memory all count. Think of a knowledge check as a learning tool, not just a test.</p>
 <p>Third, interleaving. Mixing related problems or scenarios, instead of practicing one type at a time, helps people learn to choose the right approach. It feels harder, and that is the point. Researchers call these desirable difficulties.</p>
 <p>Fourth, manage cognitive load. Working memory can only hold a few new pieces of information at once. Chunk your content, cut extras that don't serve the objective, and pair words with relevant visuals.</p>
@@ -318,7 +318,8 @@ COURSE.addModule({
 </tbody></table>
 <p>Spacing, retrieval and interleaving often feel harder and can make learners feel less confident during practice. Robert Bjork calls these <strong>desirable difficulties</strong>: the effort is what strengthens memory.</p>
 <h3>What about learning styles?</h3>
-<p>Many people believe they learn best visually, aurally or kinesthetically, and that instruction should match. People do have preferences. But controlled studies have not found that matching instruction to a preferred style improves learning (Pashler et al., 2008). Choose methods that fit the content and the goal, and use multiple modes because they help all learners. This is the basis of multimodal design in Module 3.</p>`,
+<p>Many people believe they learn best visually, aurally or kinesthetically, and that instruction should match. People do have preferences. But controlled studies have not found that matching instruction to a preferred style improves learning (Pashler et al., 2008). Choose methods that fit the content and the goal, and use multiple modes because they help all learners. This is the basis of multimodal design in Module 3.</p>
+<div class="note"><strong>Human factors:</strong> sleep consolidates new learning, so spacing works with the body as well as with memory. Several short sessions over several days beat one long day. See Lesson 3.6, The Whole Learner.</div>`,
       visual: { title: "Design for memory", html: `<ol class="v-steps">
 <li><strong>Space it out</strong><span>Revisit after days and weeks</span></li>
 <li><strong>Make them retrieve it</strong><span>Quizzes as learning tools</span></li>
@@ -334,6 +335,319 @@ COURSE.addModule({
         { q: "What does research say about tailoring instruction to learners' visual, auditory or kinesthetic styles?", options: ["It reliably improves learning", "Studies have not found that matching to style improves results", "It only works for adults", "It is required by ATD"], answer: 1, explain: "Preferences exist, but matching instruction to style has not been shown to improve learning. Match methods to content and goals." }
       ],
       takeaway: { title: "Evidence-based design checklist", html: `<ul class="tk-list"><li>Key content returns at least twice after the session.</li><li>Learners recall from memory, not only re-read.</li><li>Practice mixes problem types.</li><li>Every slide element serves the objective.</li><li>Learners connect ideas to their own work.</li><li>Methods match the content and goal, not a learning style label.</li></ul>` }
+    }
+  ],
+  // Trainer's Field Guide entries for this module (shown on the Field Guide page).
+  guide: [
+    {
+      "id": "adult-learning-principles",
+      "title": "Adult learning principles",
+      "tags": [
+        "adults",
+        "experience",
+        "relevance",
+        "self-directed",
+        "principles"
+      ],
+      "lessons": [
+        "m2l1"
+      ],
+      "what": "Adults learn best when learning is relevant, draws on their experience, respects their autonomy, solves real problems and gives them a chance to practice.",
+      "when": "When designing or adapting any session for adults.",
+      "parts": "<ul><li>Explain why it matters before what it is.</li><li>Use their experience as a resource.</li><li>Give choices and some control.</li><li>Center on problems they face.</li><li>Practice, then reflect.</li></ul>",
+      "mistakes": [
+        "Lecturing as if to students with no experience.",
+        "Skipping the \"why.\""
+      ],
+      "example": {
+        "setting": "In person",
+        "text": "A trainer opens a safety module with a near-miss from the participants' own site and asks what they would have done."
+      }
+    },
+    {
+      "id": "andragogy",
+      "title": "Andragogy: Knowles' six assumptions",
+      "tags": [
+        "knowles",
+        "andragogy",
+        "need to know",
+        "self-concept",
+        "experience",
+        "readiness",
+        "orientation",
+        "motivation"
+      ],
+      "lessons": [
+        "m2l2"
+      ],
+      "what": "Malcolm Knowles described six assumptions about adult learners: the need to know, self-concept, experience, readiness to learn, orientation to learning and motivation.",
+      "when": "To check a design respects adult learners, especially experienced ones.",
+      "parts": "<table><thead><tr><th>Assumption</th><th>What to do</th></tr></thead><tbody><tr><td>Need to know</td><td>Explain why before what.</td></tr><tr><td>Self-concept</td><td>Treat them as self-directed; offer choices.</td></tr><tr><td>Experience</td><td>Draw on it; use peers as resources.</td></tr><tr><td>Readiness</td><td>Link to their current role and tasks.</td></tr><tr><td>Orientation</td><td>Make it problem-centered, not subject-centered.</td></tr><tr><td>Motivation</td><td>Tap internal drivers: growth, confidence, purpose.</td></tr></tbody></table>",
+      "mistakes": [
+        "Assuming every adult is equally self-directed: new hires may need more structure at first."
+      ],
+      "example": {
+        "setting": "In person",
+        "text": "Veterans in a new-hire class get a harder case and share their approach, while newer staff work a guided version."
+      }
+    },
+    {
+      "id": "kolb",
+      "title": "Kolb's experiential learning cycle",
+      "tags": [
+        "kolb",
+        "experience",
+        "reflection",
+        "debrief",
+        "cycle",
+        "practice"
+      ],
+      "lessons": [
+        "m2l3"
+      ],
+      "what": "David Kolb's four-stage cycle: concrete experience, reflective observation, abstract conceptualization and active experimentation. Learning deepens when people move through all four.",
+      "when": "To design practice activities and debriefs.",
+      "parts": "<ol><li><strong>Do:</strong> a real or simulated experience.</li><li><strong>Reflect:</strong> what happened? what was hard?</li><li><strong>Conclude:</strong> what principle explains it?</li><li><strong>Apply:</strong> how will you use it next time?</li></ol>",
+      "mistakes": [
+        "Running an activity with no debrief.",
+        "Explaining the theory but never practicing."
+      ],
+      "example": {
+        "setting": "In person",
+        "text": "After a demo of a forklift safety check, pairs do the check, then debrief what was hard, why each step matters, and what they'll do on their first shift."
+      }
+    },
+    {
+      "id": "mezirow",
+      "title": "Transformational learning (Mezirow)",
+      "tags": [
+        "mezirow",
+        "assumptions",
+        "beliefs",
+        "reflection",
+        "change",
+        "dilemma"
+      ],
+      "lessons": [
+        "m2l4"
+      ],
+      "what": "Jack Mezirow showed that adults change deeply held beliefs when a disorienting dilemma prompts critical reflection on their assumptions, followed by discussion and trying new roles.",
+      "when": "When training asks people to change how they see their work, not just learn a step.",
+      "parts": "<ol><li>Notice the dilemma (\"this contradicts what I know\").</li><li>Invite reflection on the assumption behind it.</li><li>Discuss with others and look at evidence.</li><li>Try the new approach safely.</li></ol>",
+      "mistakes": [
+        "Dismissing objections instead of exploring them."
+      ],
+      "example": {
+        "setting": "Virtual",
+        "text": "A new hire says escalating early looks weak. The trainer asks where that belief comes from, then shows data on early escalations and customer outcomes."
+      }
+    },
+    {
+      "id": "learning-theories",
+      "title": "Learning theories at a glance",
+      "tags": [
+        "behaviorism",
+        "cognitivism",
+        "constructivism",
+        "social learning",
+        "bandura",
+        "humanism",
+        "connectivism",
+        "theory"
+      ],
+      "lessons": [
+        "m2l5",
+        "m2l6",
+        "m2l7"
+      ],
+      "what": "Each major theory explains part of how people learn, and each suggests practical methods.",
+      "when": "To pick methods that fit the content and to explain your design choices.",
+      "parts": "<table><thead><tr><th>Theory</th><th>Core idea</th><th>In practice</th></tr></thead><tbody><tr><td>Behaviorism</td><td>Practice plus reinforcement shapes behavior</td><td>Drills, immediate feedback, recognition</td></tr><tr><td>Cognitivism</td><td>Learning is mental processing and memory</td><td>Chunking, organizers, worked examples</td></tr><tr><td>Constructivism</td><td>Learners build meaning from experience</td><td>Problems, cases, discovery</td></tr><tr><td>Social learning</td><td>We learn by watching others (Bandura)</td><td>Modeling, peer practice</td></tr><tr><td>Humanism</td><td>Learning serves growth and self-direction</td><td>Choice, safety, personal goals</td></tr><tr><td>Connectivism</td><td>Learning lives in networks and resources</td><td>Communities, curated resources</td></tr></tbody></table>",
+      "mistakes": [
+        "Treating one theory as the whole answer."
+      ],
+      "example": {
+        "setting": "In person",
+        "text": "A trainer models a customer call (social learning), then pairs practice with feedback (behaviorism) and debrief what worked (constructivism)."
+      }
+    },
+    {
+      "id": "spacing-retrieval",
+      "title": "Spacing, retrieval and interleaving",
+      "tags": [
+        "memory",
+        "forgetting curve",
+        "spacing",
+        "retrieval",
+        "quiz",
+        "interleaving",
+        "sleep",
+        "evidence"
+      ],
+      "lessons": [
+        "m2l8",
+        "m3l6"
+      ],
+      "what": "People forget quickly unless learning is designed for memory. Spacing, retrieval practice and interleaving are among the best-supported methods in learning science.",
+      "when": "Any time people must remember and use what they learned weeks later.",
+      "parts": "<ul><li><strong>Spacing:</strong> shorter sessions over days; revisit key ideas later. Sleep between sessions helps consolidate learning.</li><li><strong>Retrieval:</strong> quizzes, flashcards, explain-from-memory.</li><li><strong>Interleaving:</strong> mix problem types so people learn to choose.</li><li><strong>Elaboration:</strong> connect new ideas to their own work.</li></ul>",
+      "mistakes": [
+        "Re-reading and highlighting as the main study method.",
+        "Cramming everything into one day."
+      ],
+      "example": {
+        "setting": "Virtual",
+        "text": "Instead of re-reading a 60-page manual, new sales hires take a 5-minute mixed quiz each morning for two weeks."
+      }
+    },
+    {
+      "id": "cognitive-load",
+      "title": "Managing cognitive load",
+      "tags": [
+        "working memory",
+        "overload",
+        "chunking",
+        "visuals",
+        "load"
+      ],
+      "lessons": [
+        "m2l8",
+        "m3l6",
+        "m4l6"
+      ],
+      "what": "Working memory holds only a handful of new items at once. Overload stops learning, so design to reduce unnecessary load.",
+      "when": "When content is complex or new to the group.",
+      "parts": "<ul><li>Chunk content into small steps.</li><li>Cut what doesn't serve the objective.</li><li>Pair words with relevant visuals; avoid reading dense slides aloud.</li><li>Use worked examples before independent practice.</li></ul>",
+      "mistakes": [
+        "Packing three hours of content into 90 minutes."
+      ],
+      "example": {
+        "setting": "Virtual",
+        "text": "A trainer moves nice-to-know reference material into a job aid and teaches only the five tasks new hires need in month one."
+      }
+    }
+  ],
+  // Scenario practice (ungraded): answered after the lessons, before the module quiz.
+  scenarios: [
+    {
+      "id": "m2s1",
+      "setting": "In person",
+      "title": "The eye-rolling veterans",
+      "situation": "Your new-hire class includes three people with more than ten years in the industry. During your explanation of basic service standards, they roll their eyes and start checking email.",
+      "question": "Applying adult learning principles, what's the best response?",
+      "options": [
+        {
+          "t": "Remind them that everyone has to complete the same training.",
+          "fb": "Accurate, but it ignores why they disengaged. Adults resist learning that doesn't respect what they already know."
+        },
+        {
+          "t": "Acknowledge their experience, ask them to share how they've handled a tough customer, and give them a harder problem to solve.",
+          "fb": "Best choice. Knowles' assumptions say adults bring experience and want learning to be relevant and problem-centered. Using their experience engages them and enriches the session for everyone.",
+          "best": true
+        },
+        {
+          "t": "Ignore it; they'll catch up on anything new by themselves.",
+          "fb": "Disengaged experts can drag down the room and may miss the parts of your process that really are different."
+        },
+        {
+          "t": "Speed up the basics so you can move on faster for their sake.",
+          "fb": "That penalizes the newer participants who need the basics."
+        }
+      ],
+      "lookup": [
+        "m2l1",
+        "m2l2"
+      ]
+    },
+    {
+      "id": "m2s2",
+      "setting": "In person",
+      "title": "After the demo",
+      "situation": "You've just demonstrated a new forklift pre-shift safety check to 10 warehouse new hires. You have 40 minutes left in the session.",
+      "question": "Using Kolb's cycle, what should happen next?",
+      "options": [
+        {
+          "t": "Show the demonstration a second time so they really see it.",
+          "fb": "Repetition of a demo keeps them watching rather than doing. They need concrete experience."
+        },
+        {
+          "t": "Have each person do the check with a partner, then debrief: what was hard, why each step matters, and what they'll do on their first shift.",
+          "fb": "Best choice. That moves through Kolb's full cycle: concrete experience, reflective observation, abstract conceptualization (why it matters) and active experimentation (planning to apply it).",
+          "best": true
+        },
+        {
+          "t": "Hand out a written test on the steps.",
+          "fb": "A test checks recall but skips practice and reflection, which is where the learning sticks."
+        },
+        {
+          "t": "Show a video about forklift accidents to reinforce why it matters.",
+          "fb": "It can add relevance, but it's still passive. Get their hands on the equipment first."
+        }
+      ],
+      "lookup": [
+        "m2l3",
+        "m2l5"
+      ]
+    },
+    {
+      "id": "m2s3",
+      "setting": "Virtual",
+      "title": "Cramming the product manual",
+      "situation": "New remote sales hires must pass a product knowledge check in two weeks. Their manager's plan is for them to re-read the 60-page product guide every evening.",
+      "question": "What would you recommend instead?",
+      "options": [
+        {
+          "t": "Keep the re-reading but add highlighting.",
+          "fb": "Re-reading and highlighting feel productive but are among the weakest study methods."
+        },
+        {
+          "t": "Short daily quizzes that mix topics, spaced over the two weeks, with feedback on every answer.",
+          "fb": "Best choice. Retrieval practice, spacing and interleaving are some of the best-supported methods in learning science. Pulling information from memory strengthens it far more than re-reading it.",
+          "best": true
+        },
+        {
+          "t": "One long review webinar the day before the check.",
+          "fb": "Cramming can help for a day, but knowledge fades quickly. Spaced practice lasts."
+        },
+        {
+          "t": "Let them take the check open-book so memory doesn't matter.",
+          "fb": "Sales reps need to recall product details live with customers. The goal is lasting knowledge, not just passing."
+        }
+      ],
+      "lookup": [
+        "m2l8",
+        "m2l6"
+      ]
+    },
+    {
+      "id": "m2s4",
+      "setting": "Virtual",
+      "title": "\"That's not how we did it\"",
+      "situation": "During a virtual session on a new escalation policy, an experienced hire types in the chat: \"This contradicts everything I learned at my last company. Escalating early makes you look weak.\"",
+      "question": "What's the best way to respond?",
+      "options": [
+        {
+          "t": "Reply that this company does things differently and move on.",
+          "fb": "Dismissing the comment leaves the old belief untouched. They'll likely go back to the old habit."
+        },
+        {
+          "t": "Thank them, ask the group where that belief comes from and what it costs or protects, then show evidence from your own escalation data.",
+          "fb": "Best choice. This is a disorienting dilemma in Mezirow's terms. Inviting critical reflection on the assumption, safely and with evidence, is how people genuinely change their perspective.",
+          "best": true
+        },
+        {
+          "t": "Message them privately to say the comment was unprofessional.",
+          "fb": "The comment was honest and useful. Treating it as misconduct discourages people from voicing doubts."
+        },
+        {
+          "t": "Agree that it's a fair point to keep the peace.",
+          "fb": "It avoids conflict but undermines the policy and confuses the rest of the group."
+        }
+      ],
+      "lookup": [
+        "m2l4",
+        "m6l4"
+      ]
     }
   ],
   quiz: {

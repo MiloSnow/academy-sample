@@ -3,7 +3,7 @@ COURSE.addModule({
   id: "m1",
   number: 1,
   title: "Foundations of Effective Training",
-  minutes: 90,
+  minutes: 100,
   summary: "What effective trainers do differently, the main ways training is delivered today, the five core competencies of a trainer, and how to tell when training is the right answer to a performance problem.",
   capabilities: ["Training Delivery & Facilitation", "Instructional Design", "Evaluating Impact", "Performance Improvement"],
   objectives: [
@@ -355,6 +355,240 @@ Your job as a trainer isn't to say yes to every training request. It's to find t
         title: "Training request intake questions",
         html: `<ol class="tk-list"><li>What exactly are people doing now, and what should they be doing?</li><li>How do you know? What does the data show?</li><li>Could they do it correctly if their job depended on it?</li><li>Do they get clear expectations and regular feedback?</li><li>Do they have the tools, time and process to do it right?</li><li>What happens when they do it right, and when they don't?</li></ol>`
       }
+    }
+  ],
+  // Trainer's Field Guide entries for this module (shown on the Field Guide page).
+  guide: [
+    {
+      "id": "five-elements",
+      "title": "Five elements of effective training",
+      "tags": [
+        "fundamentals",
+        "barriers",
+        "session plan",
+        "activities",
+        "evaluation"
+      ],
+      "lessons": [
+        "m1l1"
+      ],
+      "what": "Five habits that make trainers effective: know the fundamentals, anticipate barriers, plan the session, use practical activities, and evaluate and revise.",
+      "when": "As a quick self-check when preparing any session.",
+      "parts": "<ol><li>Know the fundamentals: align expectations with objectives; prepare the core content.</li><li>Anticipate barriers: plan responses to skepticism, pushback and experienced participants.</li><li>Create a session plan: resources, timings, route back on course.</li><li>Use engaging, practical activities: learners apply it during the session.</li><li>Evaluate and revise: check learning and improve next time.</li></ol>",
+      "mistakes": [
+        "Improvising the essentials.",
+        "Treating delivery as the end of the job."
+      ],
+      "example": {
+        "setting": "In person",
+        "text": "Before a new-hire workshop, the trainer lists the three questions skeptical veterans usually ask and prepares answers and a role-play to prove the point."
+      }
+    },
+    {
+      "id": "delivery-types",
+      "title": "Choosing a delivery type (and blending)",
+      "tags": [
+        "virtual",
+        "e-learning",
+        "blended",
+        "classroom",
+        "on the job",
+        "format"
+      ],
+      "lessons": [
+        "m1l2",
+        "m5l3"
+      ],
+      "what": "Training can be delivered in a classroom, live online, self-paced e-learning, on the job, or as a blend. Pick the mix that fits the goal, the learners and the constraints.",
+      "when": "When planning any program, especially for dispersed teams or tight schedules.",
+      "parts": "<table><thead><tr><th>Format</th><th>Best for</th></tr></thead><tbody><tr><td>In-person classroom</td><td>Practice, role-play, relationships</td></tr><tr><td>Live virtual</td><td>Dispersed groups, short interactive sessions</td></tr><tr><td>Self-paced e-learning</td><td>Knowledge, flexible timing, consistency</td></tr><tr><td>On the job</td><td>Real tasks with coaching</td></tr><tr><td>Blended</td><td>Combining knowledge, practice and support over time</td></tr></tbody></table>",
+      "mistakes": [
+        "Choosing a format for cost alone.",
+        "One long session when spaced, blended learning fits better."
+      ],
+      "example": {
+        "setting": "Virtual",
+        "text": "For a CRM rollout across three time zones: two short live demos, practice in a test system, and recorded how-to clips for go-live week."
+      }
+    },
+    {
+      "id": "trainer-competencies",
+      "title": "Core competencies of effective trainers",
+      "tags": [
+        "competencies",
+        "skills",
+        "assess",
+        "design",
+        "facilitate",
+        "transfer",
+        "evaluate"
+      ],
+      "lessons": [
+        "m1l3"
+      ],
+      "what": "Five learnable competencies: assessing performance needs, designing training, facilitating, supporting transfer, and evaluating effectiveness.",
+      "when": "To plan your development or explain what a trainer does beyond the session.",
+      "parts": "<ol><li>Assess performance needs: find the gap and set benchmarks.</li><li>Design: adapt content to learners and business goals.</li><li>Facilitate: get people practicing.</li><li>Support transfer: job aids, follow-up, manager involvement.</li><li>Evaluate: beyond smile sheets to behavior and results.</li></ol>",
+      "mistakes": [
+        "Focusing only on facilitation."
+      ],
+      "example": {
+        "setting": "In person",
+        "text": "A new trainer rates themselves 1 to 5 on each competency and picks transfer support as their 90-day focus."
+      }
+    },
+    {
+      "id": "training-or-performance",
+      "title": "Training issue or performance issue?",
+      "tags": [
+        "performance",
+        "gap",
+        "cause",
+        "diagnose",
+        "needs",
+        "complaints"
+      ],
+      "lessons": [
+        "m1l4",
+        "m4l2"
+      ],
+      "what": "Training fixes gaps in knowledge and skill. If people could do the task when their job depended on it, the cause is probably something else: process, tools, expectations, feedback or incentives.",
+      "when": "Whenever someone asks for training to fix a problem.",
+      "parts": "<ol><li>Define the problem: what are people doing versus what they should do?</li><li>Ask: could they do it if their job depended on it?</li><li>If no, it's a skill or knowledge gap: training can help.</li><li>If yes, look at process, tools, clarity, feedback, workload and rewards.</li><li>Many problems need both.</li></ol>",
+      "mistakes": [
+        "Agreeing to train before asking what's causing the problem.",
+        "Blaming the newest people without evidence."
+      ],
+      "example": {
+        "setting": "In person",
+        "text": "Complaints rise 20%. Interviews show associates know the standard but the new till system is slow at peak times. The fix is staffing and a system change, plus a short refresher only for new hires."
+      }
+    }
+  ],
+  // Scenario practice (ungraded): answered after the lessons, before the module quiz.
+  scenarios: [
+    {
+      "id": "m1s1",
+      "setting": "In person",
+      "title": "The refresher request",
+      "situation": "Customer complaints at a retail location have risen 20% this quarter. The operations manager asks you to run a two-hour customer service refresher for all 25 associates, including the 8 new hires who started last month.",
+      "question": "What should you do first?",
+      "options": [
+        {
+          "t": "Agree and start building slides on service basics so the session is ready next week.",
+          "fb": "Moving fast feels helpful, but you don't yet know whether a skill gap is causing the complaints. Training can't fix a broken process or a staffing problem."
+        },
+        {
+          "t": "Ask what the complaints are about, when they started, and whether the associates know how to do the right thing but something is stopping them.",
+          "fb": "Best choice. This separates a training issue (they can't do it) from a performance issue (they can, but systems, tools, workload or incentives get in the way). Only the first is solved by training.",
+          "best": true
+        },
+        {
+          "t": "Send everyone a short e-learning module instead, because it's cheaper than a live session.",
+          "fb": "Changing the format doesn't answer the real question. If the cause isn't a skill gap, an e-learning module will fail just as a workshop would."
+        },
+        {
+          "t": "Train only the 8 new hires, since they're most likely the cause.",
+          "fb": "That's an assumption. Complaints could come from a new policy, a system change or understaffing that affects everyone. Find the cause first."
+        }
+      ],
+      "lookup": [
+        "m1l4",
+        "m4l2"
+      ]
+    },
+    {
+      "id": "m1s2",
+      "setting": "In person",
+      "title": "Forty slides before lunch",
+      "situation": "It's day one of new-hire orientation for 18 people. HR hands you a 40-slide policy deck and asks you to \"get through all of it\" before lunch. By slide 9, people are glancing at their phones.",
+      "question": "What's the most effective way to handle the rest of the morning?",
+      "options": [
+        {
+          "t": "Speed up so you can finish every slide before lunch.",
+          "fb": "Covering material isn't the same as people learning it. Rushing through 30 more slides will leave little in anyone's memory."
+        },
+        {
+          "t": "Pick the policies new hires need in their first week, teach those with a quick activity, and point to the handbook for the rest.",
+          "fb": "Best choice. Separate need-to-know from nice-to-know. Teach the essentials actively and turn the reference material into a handbook or job aid people can look up later.",
+          "best": true
+        },
+        {
+          "t": "Tell the group to put their phones away and continue as planned.",
+          "fb": "It treats the symptom, not the cause. Attention is dropping because the format is passive and overloaded."
+        },
+        {
+          "t": "Skip the policies and spend the morning on team-building games.",
+          "fb": "Engagement without purpose doesn't meet the goal. Some policies genuinely matter on day one, such as safety and timekeeping."
+        }
+      ],
+      "lookup": [
+        "m1l1",
+        "m4l4",
+        "m4l6"
+      ]
+    },
+    {
+      "id": "m1s3",
+      "setting": "Virtual",
+      "title": "Three time zones, one new system",
+      "situation": "You need to train 30 remote employees across three time zones on a new CRM that goes live in three weeks. They each have different schedules, and the system has about a dozen everyday tasks.",
+      "question": "Which delivery approach fits best?",
+      "options": [
+        {
+          "t": "One four-hour live webinar that everyone must attend.",
+          "fb": "A long single session is hard to schedule across time zones, and people forget most of it before go-live."
+        },
+        {
+          "t": "Email the 80-page user manual and ask people to read it.",
+          "fb": "Reading alone gives no practice and no support. Most people won't finish it, and fewer will remember it."
+        },
+        {
+          "t": "A blend: short live demos at two times, hands-on practice in a test system, and short recorded how-to clips and job aids for later.",
+          "fb": "Best choice. Blended delivery matches the need: live time for questions, practice for skill, and on-demand resources for the moment of need after go-live.",
+          "best": true
+        },
+        {
+          "t": "Train one super-user per region and let them teach everyone else informally.",
+          "fb": "Super-users are a useful add-on for ongoing support, but on their own they create inconsistent training with no quality check."
+        }
+      ],
+      "lookup": [
+        "m1l2",
+        "m5l3",
+        "m4l4"
+      ]
+    },
+    {
+      "id": "m1s4",
+      "setting": "Virtual",
+      "title": "Mixed experience in the room",
+      "situation": "Fifteen minutes into a virtual onboarding session, it's clear that some participants are transfers with years of experience in the role and others are brand new to the industry. The experienced group is getting bored; the new group is asking basic questions.",
+      "question": "What's your best adjustment?",
+      "options": [
+        {
+          "t": "Teach to the middle and hope it balances out.",
+          "fb": "Teaching to the middle often loses both groups: too basic for one, too fast for the other."
+        },
+        {
+          "t": "Run a quick poll on experience, then use breakouts: new hires work through a guided task, experienced staff tackle a harder case and later share tips.",
+          "fb": "Best choice. You assess the learners, then adapt. Experienced participants become a resource instead of a distraction, and new hires get the support they need.",
+          "best": true
+        },
+        {
+          "t": "Ask the experienced people to leave and come back for the second half.",
+          "fb": "That sends a poor message and wastes what they could contribute to the group."
+        },
+        {
+          "t": "Stop taking questions so you can stay on schedule.",
+          "fb": "This shuts down the people who need help the most and signals that questions aren't welcome."
+        }
+      ],
+      "lookup": [
+        "m1l1",
+        "m2l2",
+        "m7l1"
+      ]
     }
   ],
   quiz: {

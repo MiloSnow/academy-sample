@@ -1,9 +1,10 @@
 /* Free sample: overview of modules in the full course. */
 window.COURSE.preview = {
  "m3": {
-  "summary": "Spot the assumptions that block learning, motivate adults with relevance, trust and exploration, apply Keller's ARCS model, design multimodal learning, and make every session inclusive and accessible.",
+  "summary": "Spot the assumptions that block learning, plan for the body, emotions and environment adults bring to training, motivate adults with relevance, trust and exploration, apply Keller's ARCS model, design multimodal learning, and make every session inclusive and accessible.",
   "objectives": [
    "Identify common trainer assumptions and the barriers to learning they create.",
+   "Plan for the biological, emotional and environmental factors that affect how adults learn.",
    "Apply three practical strategies to motivate adult learners.",
    "Use Keller's ARCS model to plan for attention, relevance, confidence and satisfaction.",
    "Design multimodal learning matched to content rather than to learning-style labels.",
@@ -34,6 +35,10 @@ window.COURSE.preview = {
    {
     "title": "Inclusion and Accessibility in Training",
     "minutes": 20
+   },
+   {
+    "title": "The Whole Learner: Body, Emotions and Environment",
+    "minutes": 15
    }
   ],
   "quiz": true,

@@ -362,3 +362,54 @@ textarea { resize: vertical; }
 .site-link { margin-left: auto; display: inline-flex; align-items: center; gap: .45rem; padding: .4rem .8rem; border: 1px solid rgba(255,255,255,.28); border-radius: 999px; color: #fff; text-decoration: none; font-size: .85rem; font-weight: 500; }
 .site-link:hover, .site-link:focus-visible { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.5); }
 @media (max-width: 480px) { .site-link span { display: none; } .site-link { padding: .45rem; } }
+
+/* AI coach feedback (website edition) */
+.coach { margin: 14px 0 4px; }
+.coach-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.coach-fb { margin-top: 12px; padding: 14px 18px; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: var(--radius); background: var(--accent-tint); }
+.coach-fb:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+.coach-fb h4 { margin: 12px 0 4px; font-size: .95rem; color: var(--ink); }
+.coach-fb ul { margin: 0; padding-left: 1.2em; }
+.coach-fb li { margin: 4px 0; }
+.coach-h { margin: 0; font-weight: 600; }
+.coach-badge { display: inline-block; font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; background: var(--accent); color: #fff; border-radius: 99px; padding: 2px 8px; margin-right: 6px; vertical-align: 1px; }
+.coach-crit { background: var(--card); margin: 4px 0; }
+.coach-crit td.ok { color: var(--good); font-weight: 600; white-space: nowrap; }
+.coach-crit td.todo { color: var(--bad); font-weight: 600; white-space: nowrap; }
+.coach-pending { margin: 10px 0; padding: 10px 14px; background: var(--warn-tint); border-radius: var(--radius); }
+.coach-pending .coach-badge { background: var(--gold); }
+.coach-decision { font-weight: 600; padding: 8px 12px; border-radius: 8px; }
+.coach-decision.ok { background: var(--good-tint); color: var(--good); }
+.coach-decision.todo { background: var(--bad-tint); color: var(--bad); }
+.coach-news ul { margin: 6px 0 0; }
+.coach-fb .small { font-size: .85rem; margin-top: 12px; }
+/* Scenario practice and the Trainer's Field Guide (Dec 11). */
+.scen-tag { display: inline-block; font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; background: var(--accent-tint); color: var(--accent); border-radius: 99px; padding: .1rem .55rem; margin-right: .35rem; vertical-align: 1px; }
+.scen-sit { margin: .4rem 0 .5rem; }
+.scen-q { margin: 0 0 .4rem; }
+.fb details.best { margin-top: .5rem; }
+.fb details.best summary { cursor: pointer; font-weight: 600; }
+.lookup { margin: .7rem 0 0; font-size: .85rem; display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
+.lookup > span { color: var(--muted); }
+.chip { display: inline-block; border: 1px solid var(--accent); color: var(--accent); background: #fff; border-radius: 99px; padding: .1rem .6rem; text-decoration: none; }
+.chip:hover { background: var(--accent-tint); }
+.chip-2 { border-color: var(--line); color: var(--ink-2); }
+.g-tools { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1rem 0 .4rem; }
+.g-tools input { flex: 1 1 18rem; padding: .55rem .75rem; border: 1px solid var(--line); border-radius: 8px; font: inherit; }
+.g-tools select { padding: .5rem; border: 1px solid var(--line); border-radius: 8px; font: inherit; max-width: 100%; }
+.g-sec h2 { font-size: 1.05rem; margin: 1.6rem 0 .5rem; }
+.g-card { border: 1px solid var(--line); border-radius: 8px; background: #fff; margin: .5rem 0; }
+.g-card summary { cursor: pointer; padding: .7rem 1rem; display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; }
+.g-card summary:hover { background: var(--accent-tint); }
+.g-title { font-weight: 600; }
+.g-mod { font-size: .8rem; color: var(--muted); white-space: nowrap; }
+.g-body { padding: 0 1rem 1rem; border-top: 1px solid var(--line); }
+.g-body h3 { font-size: .95rem; margin: 1rem 0 .35rem; }
+.g-body table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+.g-body th, .g-body td { border: 1px solid var(--line); padding: .4rem .55rem; text-align: left; vertical-align: top; }
+.g-body th { background: var(--bg); }
+.g-ex { margin-top: 1rem; padding: .6rem .8rem; background: var(--accent-tint); border-radius: 6px; font-size: .93rem; }
+.g-links { font-size: .85rem; margin: .8rem 0 0; }
+@media print { .g-card { break-inside: avoid; } .g-sec[hidden], .g-card[hidden] { display: block !important; } }
+/* Video captions: solid navy backing so white text stays readable over light or busy scenes (Dec 11 feedback). */
+.video video::cue { background-color: rgba(14, 24, 48, .92); color: #fff; font-family: Arial, Helvetica, sans-serif; text-shadow: none; }
