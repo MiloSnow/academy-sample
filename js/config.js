@@ -15,8 +15,8 @@ window.COURSE_CONFIG = {
   examWaitMinutes: 60,    // minutes between certification exam attempts
   examRemediation: "all",  // after failing every attempt: "weak" = retake quizzes for areas under the pass mark, "all" = retake every module quiz
   certValidYears: 2,
-  learningHours: 25,      // shown on the certificate
-  lessonCount: 45,        // shown on the certificate
+  learningHours: 27,      // shown on the certificate
+  lessonCount: 46,        // shown on the certificate
   signatory: "Milo Gonzalez",  // name under the signature (the cursive signature itself is SIG in app.js)
   signatoryTitle: "Founder and Program Director",
   weights: { quiz: 25, assignment: 20, capstone: 25, exam: 30 },

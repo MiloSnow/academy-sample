@@ -612,7 +612,7 @@
       '<p class="cert-name">' + esc(c.name) + '</p>' +
       (c.renewed ? '<p class="cert-desc">for completing the recertification requirements of the ' + esc(CFG.programName) + ', including a refresher course, a practice portfolio and the recertification exam.</p>' : '<p class="cert-desc">for successfully completing every requirement of the ' + esc(CFG.programName) + ' and demonstrating the ability to design, deliver and evaluate effective workplace training.</p>') +
       '<div class="cert-row">' +
-        '<div class="cert-stats"><div><b>' + esc(CFG.learningHours || 25) + '</b><span>Learning hours</span></div><div><b>' + esc(CFG.lessonCount || 45) + '</b><span>Lessons</span></div><div><b>' + esc(CFG.certValidYears) + '</b><span>Years valid</span></div></div>' +
+        '<div class="cert-stats"><div><b>' + esc(CFG.learningHours || 27) + '</b><span>Learning hours</span></div><div><b>' + esc(CFG.lessonCount || 46) + '</b><span>Lessons</span></div><div><b>' + esc(CFG.certValidYears) + '</b><span>Years valid</span></div></div>' +
         '<div class="cert-line"><b>' + esc(certDate(c.issued)) + '</b><span>' + (c.renewed ? "Date renewed" : "Date of issue") + '</span></div>' +
         '<div class="cert-line cert-sign"><b class="sig"><svg viewBox="-80 -40 ' + (SIG.w + 160) + ' ' + (SIG.h + 80) + '" role="img" aria-label="Signature of ' + esc(CFG.signatory) + '"><path d="' + SIG.d + '" fill="#14213d"/></svg></b><span>' + esc(CFG.signatory) + ', ' + esc(CFG.signatoryTitle) + '</span></div>' +
       '</div>' +
