@@ -7,7 +7,7 @@ window.COURSE_CONFIG = {
   certIdPrefix: "CCT",
   certPackage: 1,          // which build issues the IDs: 1 = direct sales; each client company gets its own number (tools/certid.py package)
   certKey: "",  // program key for certification IDs; the website uses the same key to read them
-  version: "0.19.1",
+  version: "0.20.0",
   passMark: 80,            // percent, module quizzes and certification exam
   quizAttempts: 3,
   simWeight: 30,           // percent of each module quiz score that comes from its branching simulation (js/content/sims.js); 0 = practice only

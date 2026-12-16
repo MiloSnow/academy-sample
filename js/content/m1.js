@@ -45,7 +45,9 @@ COURSE.addModule({
 <h3>4. They use engaging, practical activities</h3>
 <p>Participants apply the learning during the session rather than only listening. In a conflict resolution workshop, for example, participants role-play a difficult conversation and receive feedback, which builds both skill and confidence.</p>
 <h3>5. They evaluate and revise</h3>
-<p>Effective trainers treat delivery as the middle of the job, not the end. They check whether participants acquired the intended skills and use feedback and results to improve the course.</p>`,
+<p>Effective trainers treat delivery as the middle of the job, not the end. They check whether participants acquired the intended skills and use feedback and results to improve the course.</p>
+<div class="ex-analogy"><h3>Think of it like… a great chef</h3><p>What looks like talent in a top chef is really preparation: knowing the dish, prepping ingredients, timing each course and tasting along the way. Great trainers are the same. The "magic" in the room comes from habits built before and during the session.</p></div>
+<div class="ex-real"><h3>In the real world</h3><ul><li><strong>Workshop:</strong> A trainer expects that one experienced participant may challenge the content, so they plan to invite that person to share a real example instead of debating them.</li><li><strong>eLearning:</strong> A designer replaces three screens of text with a short practice activity and adds a summary screen at the end, so the course has a clear plan, engagement and a close.</li><li><strong>Leader:</strong> A manager running a 20-minute team training writes a simple plan: one goal, two key points, one practice exercise, and how they'll check that it worked.</li></ul></div>`,
       visual: {
         title: "The five elements",
         html: `<ol class="v-steps">
@@ -58,7 +60,7 @@ COURSE.addModule({
       },
       apply: {
         prompt: "Think of a recent training, meeting or presentation you attended. Which of the five elements was strongest, and which was weakest? What would you change?",
-        placeholder: "Strongest element: ... Weakest element: ... I would change..."
+        placeholder: "Strongest element: ... Weakest element: ... I would change...", sample: "Event: a two-hour software rollout session at work.\nStrongest element: Engaging, practical activities. We each entered a real order in the test system, so I could use it the next day.\nWeakest element: The session plan. The first 40 minutes went to slides about the vendor, so we rushed the practice at the end.\nI would change: cut the vendor history to five minutes, move the hands-on practice earlier, and end with a short recap and a job aid."
       },
       check: [
         {
@@ -124,7 +126,9 @@ COURSE.addModule({
 <tr><td><strong>Microlearning</strong></td><td>Short, focused learning bursts of a few minutes, available on demand.</td><td>Reinforcement, quick reference and just-in-time support</td></tr>
 </tbody></table>
 <h3>Choosing a format</h3>
-<p>Start from the need, not the format. Ask what learners must be able to do, how much practice and feedback that requires, where learners are located, and how quickly they need it. A skill that requires practice with feedback, such as handling an angry customer, usually needs live practice, even if the background knowledge is delivered online first.</p>`,
+<p>Start from the need, not the format. Ask what learners must be able to do, how much practice and feedback that requires, where learners are located, and how quickly they need it. A skill that requires practice with feedback, such as handling an angry customer, usually needs live practice, even if the background knowledge is delivered online first.</p>
+<div class="ex-analogy"><h3>Think of it like… getting around a city</h3><p>You can walk, bike, take the train or drive. None is best; each fits a certain trip. Training formats work the same way. Choose by where the learner needs to go, how fast and how many people are going, not by habit.</p></div>
+<div class="ex-real"><h3>In the real world</h3><ul><li><strong>Instructor-led:</strong> A call center teaches de-escalation in live sessions because people need to practice and get feedback in the moment.</li><li><strong>eLearning:</strong> A company with 4,000 employees in 12 countries rolls out a data-privacy update as a 15-minute online module everyone can take on their own schedule.</li><li><strong>Blended and coaching:</strong> A new-manager program uses short online lessons for the basics, two live workshops for practice, and monthly coaching calls to apply it on the job.</li></ul></div>`,
       visual: {
         title: "From one-way to two-way learning",
         html: `<div class="v-spectrum"><div class="v-spec-bar"></div>
@@ -133,7 +137,7 @@ COURSE.addModule({
       },
       apply: {
         prompt: "Choose one skill people in your organization (or a past workplace) need to learn. Which format, or mix of formats, would you use, and why?",
-        placeholder: "Skill: ... Format: ... Because..."
+        placeholder: "Skill: ... Format: ... Because...", sample: "Skill: Handling refund requests in our new billing system.\nFormat: Blended. A 15-minute eLearning module covers the policy and screens, so everyone gets the same information at their own pace. Then a 45-minute live session (in person or virtual) lets reps practice real cases with feedback. Finally, team leads do short coaching check-ins during the first two weeks on the job.\nBecause: the policy is knowledge, but processing a refund well is a skill that needs practice and feedback."
       },
       check: [
         {
@@ -206,7 +210,9 @@ COURSE.addModule({
 <h3>4. Supporting transfer of learning</h3>
 <p>Transfer is the application of learning on the job. Trainers support it with job aids, realistic practice, simulations and follow-up, and by involving managers. Module 8 covers transfer.</p>
 <h3>5. Evaluating learning effectiveness</h3>
-<p>Evaluation runs through the whole process. It goes beyond satisfaction surveys ("smile sheets") to knowledge checks, skill demonstrations and before-and-after comparisons of job performance. Module 8 introduces Kirkpatrick's four levels of evaluation.</p>`,
+<p>Evaluation runs through the whole process. It goes beyond satisfaction surveys ("smile sheets") to knowledge checks, skill demonstrations and before-and-after comparisons of job performance. Module 8 introduces Kirkpatrick's four levels of evaluation.</p>
+<div class="ex-analogy"><h3>Think of it like… an iceberg</h3><p>Facilitation is the part everyone sees above the water. Underneath are the bigger pieces: assessing needs, designing, evaluating and developing yourself. When the part below the surface is solid, the part on top looks easy.</p></div>
+<div class="ex-real"><h3>In the real world</h3><ul><li><strong>Workshop trainer:</strong> Before a conflict-resolution class, the trainer asks three managers what problems they see most. The examples they collect become the role-plays.</li><li><strong>eLearning:</strong> After launching a course, the designer reviews quiz data and finds that most people miss the same question, so they rewrite that section.</li><li><strong>Coach:</strong> Records a short self-review after each coaching session, noting one thing that worked and one to change. That's the self-development competency.</li></ul></div>`,
       visual: {
         title: "Competencies across the training cycle",
         html: `<div class="v-cycle">
@@ -219,7 +225,7 @@ COURSE.addModule({
       },
       apply: {
         prompt: "Rate yourself from 1 to 5 on each of the five competencies. For your lowest-rated competency, write one action you could take in the next month to strengthen it.",
-        placeholder: "Assess needs: _/5, Design: _/5, Facilitate: _/5, Transfer: _/5, Evaluate: _/5. My action: ..."
+        placeholder: "Assess needs: _/5, Design: _/5, Facilitate: _/5, Transfer: _/5, Evaluate: _/5. My action: ...", sample: "Assess needs: 2/5, Design: 3/5, Facilitate: 4/5, Transfer: 2/5, Evaluate: 1/5.\nMy lowest is Evaluate.\nMy action: For the next session I run, I'll write down one measurable result before I start (for example, fewer billing errors). Then I'll ask the team lead for the error count one month before and one month after the session and compare them."
       },
       check: [
         {
@@ -303,7 +309,9 @@ Your job as a trainer isn't to say yes to every training request. It's to find t
 </tbody></table>
 <h3>Use a gap analysis</h3>
 <p>A gap analysis compares current performance with desired performance and identifies the cause of the difference. Keep it current and organized, and bring it to every training request. You will build on this in Module 4, Needs Analysis Basics.</p>
-<p>The goal is not to say no to training. The goal is to match the right solution to each issue. Often that is training plus something else, such as a job aid and manager feedback.</p>`,
+<p>The goal is not to say no to training. The goal is to match the right solution to each issue. Often that is training plus something else, such as a job aid and manager feedback.</p>
+<div class="ex-analogy"><h3>Think of it like… a car that won't start</h3><p>Before you call a driving instructor, you check the battery and the fuel. If the car is broken, more driving lessons won't help. Training only fixes a skill or knowledge gap. If the problem is the tools, the process or the incentives, look there first.</p></div>
+<div class="ex-real"><h3>In the real world</h3><ul><li><strong>Customer service:</strong> Agents are slow to resolve calls. Training is requested, but analysis shows the CRM takes 40 seconds to load each screen. The fix is the system, not a course.</li><li><strong>Retail:</strong> Staff know how to upsell, and could do it if their job depended on it, but there is no reward for it. Changing the incentive works better than another workshop.</li><li><strong>New hire:</strong> A new analyst can't build the monthly report because no one has shown them how. That's a true skill gap, and a short training plus a job aid solves it.</li></ul></div>`,
       visual: {
         title: "Is training the answer?",
         html: `<div class="v-flow">
@@ -317,7 +325,7 @@ Your job as a trainer isn't to say yes to every training request. It's to find t
       },
       apply: {
         prompt: "Describe a performance problem you have seen at work. Apply the \"job depended on it\" question and Gilbert's six areas. What do you think the real cause was, and what solution would you recommend?",
-        placeholder: "The problem was... Could they do it if their job depended on it? ... The likely cause was... I would recommend..."
+        placeholder: "The problem was... Could they do it if their job depended on it? ... The likely cause was... I would recommend...", sample: "The problem: Warehouse staff kept skipping the final quality scan before shipping.\nCould they do it if their job depended on it? Yes. Everyone had been trained and could do the scan when asked.\nGilbert's areas: The scanner was at the far end of the line (tools), and staff were measured only on speed (incentives). Nobody was told about errors (information and feedback).\nLikely cause: the work environment, not a skill gap.\nI would recommend: move the scanner, add accuracy to the daily scoreboard, and share weekly error reports. No new training."
       },
       check: [
         {

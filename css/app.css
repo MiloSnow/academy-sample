@@ -498,3 +498,21 @@ textarea { resize: vertical; }
   .sk-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "top" "sk" "rest"; }
   .sk { margin: .2rem 0 .6rem; }
 }
+
+/* Reading add-ons: analogy and real-world examples (Dec 16) */
+.ex-analogy, .ex-real { border-radius: 8px; padding: .8rem 1rem; margin: 1.2rem 0 0; }
+.ex-analogy { background: var(--warn-tint); border-left: 4px solid var(--gold); }
+.ex-real { background: var(--accent-tint); border-left: 4px solid var(--accent); margin-top: .9rem; }
+.ex-analogy h3, .ex-real h3 { margin: 0 0 .35rem; font-size: 1.02rem; }
+.ex-analogy p { margin: 0; }
+.ex-real ul { margin: .3rem 0 0; padding-left: 1.1rem; }
+.ex-real li { margin: .4rem 0; }
+
+/* Sample answers for Apply and capstone (Dec 16) */
+.sample-ans { margin: .8rem 0 1rem; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 8px; background: var(--accent-tint); }
+.sample-ans summary { cursor: pointer; padding: .55rem .9rem; font-weight: 600; color: var(--accent); }
+.sample-ans[open] summary { border-bottom: 1px solid var(--line); }
+.sample-body { padding: .7rem .9rem; line-height: 1.55; }
+.sample-body ul { margin: .4rem 0; padding-left: 1.2rem; }
+.sample-body .small { margin: .6rem 0 0; }
+@media print { .sample-ans { display: none; } }

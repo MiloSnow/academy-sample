@@ -333,7 +333,7 @@
     h += "</section>";
     if (l.type === "selfassess") { h += selfAssessBlock(l); }
     else if (l.apply) {
-      h += '<section class="step"><h2><span class="sn">5</span> Apply it</h2><p>' + esc(l.apply.prompt) + '</p><textarea id="applyTxt" rows="5" placeholder="' + esc(l.apply.placeholder) + '">' + esc(S.n[l.id] || "") + '</textarea><small class="muted">' + (COACH_ON ? "Saved automatically. Submit it for review, and your coach replies here within 24 hours." : "Saved automatically. Only you can see this.") + '</small>' + (COACH_ON ? '<div class="coach" id="coachBox"></div>' : "") + '</section>';
+      h += '<section class="step"><h2><span class="sn">5</span> Apply it</h2><p>' + esc(l.apply.prompt) + '</p><textarea id="applyTxt" rows="5" placeholder="' + esc(l.apply.placeholder) + '">' + esc(S.n[l.id] || "") + '</textarea><small class="muted">' + (COACH_ON ? "Saved automatically. Submit it for review, and your coach replies here within 24 hours." : "Saved automatically. Only you can see this.") + '</small>' + sampleBox(l.apply.sample) + (COACH_ON ? '<div class="coach" id="coachBox"></div>' : "") + '</section>';
     }
     h += checkBlock(l);
     if (l.takeaway) h += '<section class="step takeaway"><h2><span class="sn">7</span> Take it to work: ' + esc(l.takeaway.title) + "</h2>" + l.takeaway.html + '<div class="kt-print"><button type="button" class="btn btn-2" onclick="window.print()">Print this lesson</button><button type="button" class="btn btn-2" id="ktPrint">Print key takeaways only</button><p class="muted">Every printout ends with a one-page Key Takeaways summary to keep as notes. Choose Save as PDF in the print window to keep a digital copy.</p></div></section>';
@@ -674,6 +674,10 @@
     };
   }
 
+  function sampleBox(txt, label) {
+    if (!txt) return "";
+    return '<details class="sample-ans"><summary>' + esc(label || "See a sample answer") + '</summary><div class="sample-body">' + esc(txt).replace(/\n/g, "<br>") + '<p class="muted small">This is one example to show the level of detail. Write your own answer from your own work.</p></div></details>';
+  }
   // ---------- capstone ----------
   function words(t) { return (String(t || "").trim().match(/\S+/g) || []).length; }
   function lockedPanel(title, msg) {
@@ -700,12 +704,14 @@
     if (CAP_REVIEW) h += '<div class="panel"><h2>How your capstone is reviewed</h2><p>When you submit, the Academy\u2019s coach reads your capstone within 24 hours and gives you feedback on each part, using the rubric as a guide. As long as every part is complete and on topic, it\u2019s approved and the certification exam opens. If something is missing, you\u2019ll get a short note on what to add, and once you resubmit with that addressed, you pass.</p></div><div class="coach" id="coachBox"></div>';
     h += '<h2>Your capstone</h2><form id="capForm" class="cap-form" novalidate><p class="muted">Everything you type is saved automatically, so you can work on it over several sittings.</p>';
     function inp(k, label, type, extra) { return '<label class="fld"><span>' + label + '</span><input id="cap-' + k + '" data-k="' + k + '" type="' + (type || "text") + '" value="' + esc(d[k] || "") + '"' + (extra || "") + '></label>'; }
+    var SX = CAP.sample || {};
+    if (SX.ideas) h += '<details class="sample-ans" open><summary>Need help choosing a topic?</summary><div class="sample-body"><p>' + esc(SX.ideasTip) + '</p><ul>' + SX.ideas.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + '</ul><p class="muted small">The samples under each section below follow one worked example: <strong>' + esc(SX.title) + '</strong> (' + esc(SX.setting) + ').</p></div></details>';
     h += '<div class="grid-2">' + inp("title", "Segment title") + inp("setting", "Delivery setting (in person, virtual or hybrid)") + '</div>';
     CAP.sections.forEach(function (sec) {
-      h += '<label class="fld"><span>' + esc(sec.title) + '</span><small class="muted">' + esc(sec.hint) + ' At least ' + sec.min + ' words.</small><textarea data-k="' + sec.k + '" rows="' + (sec.min >= 150 ? 12 : 8) + '" placeholder="' + esc(sec.ph) + '">' + esc(d[sec.k] || "") + '</textarea><small class="muted"><span class="wc" data-for="' + sec.k + '">0</span> words</small></label>';
+      h += '<label class="fld"><span>' + esc(sec.title) + '</span><small class="muted">' + esc(sec.hint) + ' At least ' + sec.min + ' words.</small><textarea data-k="' + sec.k + '" rows="' + (sec.min >= 150 ? 12 : 8) + '" placeholder="' + esc(sec.ph) + '">' + esc(d[sec.k] || "") + '</textarea><small class="muted"><span class="wc" data-for="' + sec.k + '">0</span> words</small></label>' + sampleBox(SX[sec.k], "See a sample for this section");
     });
     h += '<h3>6. Rehearsal</h3><div class="grid-2">' + inp("mins", "Rehearsal time in minutes (target 12 to 18)", "number", ' min="1" max="60"') + inp("date", "Date rehearsed", "date") + '</div>';
-    h += '<label class="fld"><span>What changed after your rehearsal?</span><textarea data-k="reh" rows="4">' + esc(d.reh || "") + '</textarea></label>';
+    h += '<label class="fld"><span>What changed after your rehearsal?</span><textarea data-k="reh" rows="4">' + esc(d.reh || "") + '</textarea></label>' + sampleBox(SX.reh ? "Rehearsal time: " + SX.mins + " minutes\n" + SX.reh : "", "See a sample");
     h += '<h3>Score your capstone</h3><p class="muted">For each criterion, choose a score and note where the evidence is, for example "Section 3, key questions".</p><div class="tbl-wrap"><table class="tbl sa cap-score"><thead><tr><th>Criterion</th><th>1</th><th>2</th><th>3</th><th>4</th><th>Evidence</th></tr></thead><tbody>';
     var sc = d.sc || [], ev = d.ev || [];
     CAP.rubric.forEach(function (r, i) {
@@ -718,8 +724,8 @@
     if (sal && S.sa) {
       h += '<div class="panel"><h3>Your Module 0 self-assessment (' + esc(S.sa.t || "") + ')</h3><ul class="sa-recall">' + sal.selfassess.map(function (x, i) { return "<li>" + esc(x) + ": <b>" + (S.sa.r[i] || "-") + " of 5</b></li>"; }).join("") + '</ul><p class="muted">Your goals then: ' + S.sa.g.filter(Boolean).map(esc).join("; ") + '</p></div>';
     }
-    h += '<label class="fld"><span>Reflection</span><small class="muted">At least 300 words.</small><ul class="muted small">' + CAP.reflection.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + '</ul><textarea data-k="refl" rows="12">' + esc(d.refl || "") + '</textarea><small class="muted"><span class="wc" data-for="refl">0</span> words</small></label>';
-    h += '<label class="fld"><span>My next 90 days as a trainer: what I will practice, who will support me and how I will check progress</span><textarea data-k="next" rows="5">' + esc(d.next || "") + '</textarea></label>';
+    h += '<label class="fld"><span>Reflection</span><small class="muted">At least 300 words.</small><ul class="muted small">' + CAP.reflection.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + '</ul><textarea data-k="refl" rows="12">' + esc(d.refl || "") + '</textarea><small class="muted"><span class="wc" data-for="refl">0</span> words</small></label>' + sampleBox(SX.refl, "See a sample reflection");
+    h += '<label class="fld"><span>My next 90 days as a trainer: what I will practice, who will support me and how I will check progress</span><textarea data-k="next" rows="5">' + esc(d.next || "") + '</textarea></label>' + sampleBox(SX.next, "See a sample");
     h += '<ul class="rubric">' + CAP.confirms.map(function (c) { return '<li><label><input type="checkbox" class="cap-ok"' + (sub ? " checked" : "") + '> ' + esc(c) + '</label></li>'; }).join("") + '</ul>';
     h += '<div class="lesson-end"><button class="btn" id="capSubmit">' + (sub ? (capInReview() ? (S.c.rev ? "Resubmit my capstone" : "Update my submission") : "Update my submission") : (CAP_REVIEW ? "Submit my capstone for review" : "Submit my capstone")) + '</button> <button type="button" class="btn btn-2" id="capDl">Download my submission packet</button><p class="muted" id="capMsg" role="status"></p></div></form>';
     $app.innerHTML = h; window.scrollTo(0, 0);

@@ -43,7 +43,9 @@ COURSE.addModule({
 <li><strong>Training managers</strong> who build and run training programs for an organization.</li>
 <li><strong>Career changers</strong> exploring the talent development profession.</li>
 </ul>
-<p>The program is built on a simple idea from Stephen Covey: "sharpen the saw." Facilitation is a skill, and like any skill it improves with deliberate practice and feedback. You will practice throughout the program, and you will finish by designing and rehearsing a complete training segment that demonstrates what you can do.</p>`,
+<p>The program is built on a simple idea from Stephen Covey: "sharpen the saw." Facilitation is a skill, and like any skill it improves with deliberate practice and feedback. You will practice throughout the program, and you will finish by designing and rehearsing a complete training segment that demonstrates what you can do.</p>
+<div class="ex-analogy"><h3>Think of it like… a relay race</h3><p>Running fast is not the goal; handing the baton over cleanly is. A trainer can give a brilliant session, but if the learner drops the baton, nothing changes back on the job. Your real finish line is what people do after they leave the room.</p></div>
+<div class="ex-real"><h3>In the real world</h3><ul><li><strong>New trainer:</strong> A sales rep promoted to trainer used to measure success by how many slides they covered. Now they end each session by asking every participant to practice the new call opening once, and they check in a week later to see who's using it.</li><li><strong>Team leader:</strong> A supervisor who walks a new hire through the safety checklist doesn't stop at "Any questions?" They watch the new hire complete it alone before signing off.</li><li><strong>eLearning:</strong> A course designer replaces a 20-screen policy summary with three short scenarios that ask learners to make the decisions they'll actually face.</li></ul></div>`,
       visual: {
         title: "From sharing to empowering",
         html: `<div class="v-compare">
@@ -54,7 +56,7 @@ COURSE.addModule({
       },
       apply: {
         prompt: "Describe the best trainer, teacher or coach you have learned from. List two specific things they did that helped you apply what you learned.",
-        placeholder: "The best trainer I learned from was... They..."
+        placeholder: "The best trainer I learned from was... They...", sample: "The best trainer I learned from was my first shift supervisor at a distribution center.\n1. She never just told us the steps. She did the task once, then had each of us do it while she watched and corrected us on the spot.\n2. Before we left, she gave us a one-page checklist and came by our station the next morning to ask what had been hard.\nBecause of that, I used the scanner correctly from day one instead of guessing."
       },
       check: [
         {
@@ -139,7 +141,9 @@ That's the map. Let's get started.`
 <li>Pass the capstone and score 80% or higher on the certification exam.</li>
 <li>Receive a unique <strong>certification ID</strong>, recorded in the program's certification log.</li>
 <li>Renew every <strong>2 years</strong> by completing continuing education and a recertification exam, using your certification ID.</li>
-</ul>`,
+</ul>
+<div class="ex-analogy"><h3>Think of it like… a fitness program</h3><p>A gym membership gives you access; a training program gives you a plan, reps and check-ins. This program works the same way: each lesson follows the same steps so you build the skill a little at a time, and the certificate confirms you can do it, not just that you showed up.</p></div>
+<div class="ex-real"><h3>In the real world</h3><ul><li><strong>Busy manager:</strong> Completes one lesson on Monday and Thursday mornings, uses the Apply prompt on a real meeting that week, and finishes a module every two weeks.</li><li><strong>Career changer:</strong> Uses the knowledge checks to spot weak areas, then rewatches only those videos before the exam instead of starting over.</li><li><strong>Training team:</strong> Five new facilitators take the same module in the same week and compare their Apply answers in a 30-minute team huddle.</li></ul></div>`,
       visual: {
         title: "Your path to certification",
         html: `<ol class="v-path">
@@ -152,7 +156,7 @@ That's the map. Let's get started.`
       },
       apply: {
         prompt: "Look at your calendar. When will you work on this program each week, and how much time will you set aside? The program takes about 25 hours in total. At 3 to 4 hours a week, most people finish in 6 to 8 weeks.",
-        placeholder: "I will study on... for... hours, and I plan to finish by..."
+        placeholder: "I will study on... for... hours, and I plan to finish by...", sample: "I will study on Tuesday and Thursday mornings from 7:00 to 8:30 before my team logs on, plus one hour on Saturday. That's about 4 hours a week.\nAt that pace I'll finish the core path in about 7 weeks, by February 6. I've blocked the time on my calendar as \"Training: do not book\" and told my manager, so meetings don't creep in. If I miss a session, I'll make it up on Sunday."
       },
       check: [
         {
@@ -218,7 +222,9 @@ Throughout this program, each module tells you which capabilities it builds, so 
 <p>Business Insight; Consulting and Business Partnering; Organization Development and Culture; Talent Strategy and Management; Performance Improvement; Change Management; Data and Analytics; Future Readiness.</p>
 <h3>Where trainers spend their time</h3>
 <p>Most of a trainer's daily work sits in the <strong>Developing Professional Capability</strong> domain, especially Learning Sciences, Instructional Design, Training Delivery and Facilitation, and Evaluating Impact. The personal capabilities make that work possible. The organizational capabilities grow in importance as you move toward program and leadership roles.</p>
-<p class="note">Corporate Trainer Certification is offered by the Academy for Training and Development, an independent organization. The program is aligned with the ATD Talent Development Capability Model, but the Academy is not affiliated with, certified, accredited or endorsed by the Association for Talent Development.</p>`,
+<p class="note">Corporate Trainer Certification is offered by the Academy for Training and Development, an independent organization. The program is aligned with the ATD Talent Development Capability Model, but the Academy is not affiliated with, certified, accredited or endorsed by the Association for Talent Development.</p>
+<div class="ex-analogy"><h3>Think of it like… a hospital team</h3><p>A surgeon gets the attention, but the patient only recovers because nurses, therapists and pharmacists all do their part. Talent development works the same way. Delivering training is one role on a bigger team that also designs, coaches, measures and manages knowledge.</p></div>
+<div class="ex-real"><h3>In the real world</h3><ul><li><strong>Facilitator:</strong> A trainer who only delivered workshops starts asking managers for performance data before each session. That's the Evaluating Impact capability in action.</li><li><strong>Leader:</strong> A department head coaches two high-potential employees each month and builds a shared folder of how-to guides. That covers Coaching and Knowledge Management, without a job title in training.</li><li><strong>Training manager:</strong> Uses the capability model to spot that the team is strong in delivery but weak in technology, and plans development for the year around it.</li></ul></div>`,
       visual: {
         title: "Three domains, 23 capabilities",
         html: `<div class="v-domains">
@@ -229,7 +235,7 @@ Throughout this program, each module tells you which capabilities it builds, so 
       },
       apply: {
         prompt: "Pick two capabilities from the model that you feel strongest in today and one you most want to develop. Give one example from your experience for each strength.",
-        placeholder: "Strongest: ... because... Want to develop: ..."
+        placeholder: "Strongest: ... because... Want to develop: ...", sample: "Strongest: Communication. I run our weekly team huddles and people tell me my updates are clear and short.\nStrongest: Collaboration and Leadership. Last quarter I brought IT and customer service together to fix a recurring ticket backlog.\nWant to develop: Evaluating Impact. When I run training now, I only check whether people liked it. I want to learn how to show whether it actually changed performance."
       },
       check: [
         {
@@ -279,7 +285,9 @@ Then you'll write three learning goals. Make them specific. Instead of "get bett
 You'll come back to this page at the end of the program, during your capstone reflection, and compare where you started with where you've arrived.`
       },
       read: `<p>Adults engage most when they know why they are learning and what they want to gain. Rate your confidence in each skill below from 1 (not yet confident) to 5 (very confident), then write three specific learning goals.</p>
-<p>Your answers are saved with your progress. You will revisit them in your capstone reflection at the end of the program.</p>`,
+<p>Your answers are saved with your progress. You will revisit them in your capstone reflection at the end of the program.</p>
+<div class="ex-analogy"><h3>Think of it like… a map app</h3><p>A map can't give you directions until it knows two things: where you are and where you want to go. Your self-assessment is the "you are here" pin, and your learning goals are the destination. Without both, you're just driving.</p></div>
+<div class="ex-real"><h3>In the real world</h3><ul><li><strong>New trainer:</strong> Rates themselves a 2 on managing difficult participants and sets a goal: "By the end of Module 7, I'll have a plan for my three toughest participant types."</li><li><strong>Coach:</strong> Rates themselves a 4 on feedback but a 1 on measuring impact, so they plan extra time for Module 8.</li><li><strong>Manager:</strong> Shares their three goals with their own manager, who agrees to check in on progress once a month.</li></ul></div>`,
       selfassess: [
         "Writing clear, measurable learning objectives",
         "Planning a training session from start to finish",
