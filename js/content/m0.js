@@ -93,7 +93,7 @@ COURSE.addModule({
       media: {
         type: "video",
         src: "media/video/m0-l2-how-it-works.mp4",
-        duration: "1:54",
+        duration: "1:52",
         script: `Welcome to the program. Before we start, let's look at how it works, so you always know where you are and what comes next.
 
 The Core Certification Path has nine modules. Module zero is this orientation. Modules one through eight cover the foundations of training, how adults learn, motivation and inclusive design, designing training, the learning environment, facilitation and communication, engaging and managing participants, and finally assessment, evaluation and transfer.
@@ -104,7 +104,7 @@ At the end of each module, you'll take a graded quiz and complete a practical as
 
 After Module eight, you'll complete a capstone. You'll turn part of the session plan you build during the program into a complete, ready-to-deliver fifteen-minute training segment, and rehearse it. Then you'll take the certification exam.
 
-Your final grade combines four parts. Module quizzes count for twenty-five percent. Assignments count for twenty percent. The capstone counts for twenty-five percent, and the certification exam counts for thirty percent. To earn your certificate, you need an overall grade of at least eighty percent, a passing capstone, and at least eighty percent on the exam.
+Your final grade combines four parts. Module quizzes count for thirty percent. Assignments count for ten percent. The capstone counts for twenty percent, and the certification exam counts for forty percent. To earn your certificate, you need an overall grade of at least eighty percent, a passing capstone, and at least eighty percent on the exam.
 
 When you're certified, you'll receive a unique certification ID. Your certificate is valid for two years. To renew it, you'll use your ID to access continuing education courses and a recertification exam.
 
@@ -128,10 +128,10 @@ That's the map. Let's get started.`
 <p>Each lesson follows the same seven steps: a hook, objectives, a short video, a reading section, an activity to apply the idea, a knowledge check and a take-it-to-work tool. Knowledge checks are ungraded practice with unlimited attempts.</p>
 <h3>How you are graded</h3>
 <table class="tbl"><thead><tr><th>Component</th><th>Weight</th><th>Passing rule</th></tr></thead><tbody>
-<tr><td>Module quizzes</td><td>25%</td><td>80%, 3 attempts, best score counts</td></tr>
-<tr><td>Module assignments</td><td>20%</td><td>Every rubric criterion met</td></tr>
-<tr><td>Capstone practicum</td><td>25%</td><td>Rubric score of 3 of 4 or higher on every criterion</td></tr>
-<tr><td>Certification exam</td><td>30%</td><td>80%, 2 retakes, 1 hour between attempts. If all three attempts are used, pass every module quiz again to unlock a new set.</td></tr>
+<tr><td>Module quizzes</td><td>30%</td><td>80%, 3 attempts, best score counts</td></tr>
+<tr><td>Module assignments</td><td>10%</td><td>Every rubric criterion met</td></tr>
+<tr><td>Capstone practicum</td><td>20%</td><td>Rubric score of 3 of 4 or higher on every criterion</td></tr>
+<tr><td>Certification exam</td><td>40%</td><td>80%, 2 retakes, 1 hour between attempts. If all three attempts are used, pass every module quiz again to unlock a new set.</td></tr>
 </tbody></table>
 <h3>Earning and keeping your certificate</h3>
 <ul>
@@ -159,7 +159,7 @@ That's the map. Let's get started.`
           q: "Which component carries the most weight in your final grade?",
           options: ["Module quizzes", "Assignments", "Capstone practicum", "Certification exam"],
           answer: 3,
-          explain: "The certification exam is 30% of the final grade, followed by quizzes and the capstone at 25% each, and assignments at 20%."
+          explain: "The certification exam is 40% of the final grade, followed by quizzes at 30%, the capstone at 20% and assignments at 10%."
         },
         {
           q: "You score 72% on your first attempt at a module quiz. What happens?",

@@ -485,3 +485,16 @@ textarea { resize: vertical; }
 .sim-key-opts li { margin: .35rem 0; }
 @media (max-width: 560px) { .sim-meters { grid-template-columns: 1fr; } }
 @media print { .sim-key { break-inside: avoid-page; } }
+
+/* Sketch illustrations beside scenario and simulation questions (v0.19.0). Desktop: sketch on the right; phones: under the question, above the options. */
+.main:has(.sk-grid) { max-width: 1320px; }
+.sk-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 42%); grid-template-areas: "top sk" "rest sk"; column-gap: 1.5rem; align-items: start; }
+.sk-top { grid-area: top; }
+.sk-rest { grid-area: rest; }
+.sk { grid-area: sk; margin: .4rem 0 0; }
+.sk img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); }
+.opt input[type="radio"], .opt input[type="checkbox"] { flex: none; }
+@media (max-width: 760px) {
+  .sk-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "top" "sk" "rest"; }
+  .sk { margin: .2rem 0 .6rem; }
+}

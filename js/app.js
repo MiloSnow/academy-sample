@@ -891,6 +891,12 @@
   // ---------- branching simulations (module quizzes) ----------
   // One simulation from m.sims is drawn per quiz attempt. Choices score 2 (best), 1 (partial) or 0; the simulation counts SIMW percent of the quiz score.
   var SIM_METERS = ["Engagement", "Trust", "Results"];
+  // Sketch illustrations beside scenario and simulation questions (js/content/sketches.js lists the ids that have one in media/sketch/).
+  var SKETCHES = {};
+  (C.sketches || []).forEach(function (id) { SKETCHES[id] = true; });
+  function sketchHtml(id) {
+    return SKETCHES[id] ? '<figure class="sk"><img src="media/sketch/' + id + '.jpg" alt="" width="960" height="540" loading="lazy" decoding="async"></figure>' : "";
+  }
   function simMount(box, sim) {
     var node = sim.start, path = [], mt = [50, 50, 50], finished = false;
     function pct() { return path.length ? 100 * path.reduce(function (a, p) { return a + p.c.pts; }, 0) / (2 * path.length) : 0; }
@@ -908,9 +914,10 @@
       });
       if (!finished) {
         var n = sim.nodes[node], idx = n.choices.map(function (_, i) { return i; }), order = REVIEWER ? idx : shuffle(idx);
-        h += '<fieldset class="sim-step now"><legend class="sim-n">Decision ' + (path.length + 1) + "</legend><p>" + esc(n.text) + '</p><p class="scen-q"><strong>' + esc(n.q) + "</strong></p>";
+        var sk = sketchHtml(sim.id + "-" + node);
+        h += '<fieldset class="sim-step now"><legend class="sim-n">Decision ' + (path.length + 1) + "</legend>" + (sk ? '<div class="sk-grid"><div class="sk-top">' : "") + "<p>" + esc(n.text) + '</p><p class="scen-q"><strong>' + esc(n.q) + "</strong></p>" + (sk ? "</div>" + sk + '<div class="sk-rest">' : "");
         order.forEach(function (ci) { var c = n.choices[ci]; h += '<label class="opt' + (REVIEWER && c.pts === 2 ? " key-opt" : "") + '"><input type="radio" name="simc" value="' + ci + '"> <span>' + esc(c.t) + (REVIEWER ? ' <b class="ak-mark">' + c.pts + " pts</b>" : "") + "</span></label>"; });
-        h += '<div class="q-actions"><button type="button" class="btn btn-2" id="simGo">Make this decision</button> <span class="muted" id="simMsg" role="status"></span></div><p class="muted sim-note">Decisions are final. You see what happens after each one, and the full debrief after you submit the quiz.</p></fieldset>';
+        h += '<div class="q-actions"><button type="button" class="btn btn-2" id="simGo">Make this decision</button> <span class="muted" id="simMsg" role="status"></span></div><p class="muted sim-note">Decisions are final. You see what happens after each one, and the full debrief after you submit the quiz.</p>' + (sk ? "</div></div>" : "") + "</fieldset>";
       } else {
         var e = pct() >= 80 ? "good" : pct() >= 50 ? "mixed" : "poor";
         h += '<div class="sim-end ' + e + '"><p class="sim-n">Outcome</p><p>' + esc(sim.end[e]) + '</p><p class="muted">Simulation complete. Submit the quiz to see your score and the debrief.</p></div>';
@@ -981,10 +988,11 @@
     m.scenarios.forEach(function (sc, si) {
       var order = REVIEWER ? sc.options.map(function (_, i) { return i; }) : shuffle(sc.options.map(function (_, i) { return i; }));
       h += '<fieldset class="q scen" data-s="' + si + '"><legend><span class="scen-tag">' + esc(sc.setting) + '</span> <span class="qn">' + (si + 1) + ".</span> " + esc(sc.title) + "</legend>";
-      h += '<p class="scen-sit">' + esc(sc.situation) + '</p><p class="scen-q"><strong>' + esc(sc.question) + "</strong></p>";
+      var sk = sketchHtml(sc.id);
+      h += (sk ? '<div class="sk-grid"><div class="sk-top">' : "") + '<p class="scen-sit">' + esc(sc.situation) + '</p><p class="scen-q"><strong>' + esc(sc.question) + "</strong></p>" + (sk ? "</div>" + sk + '<div class="sk-rest">' : "");
       order.forEach(function (oi) { var o = sc.options[oi]; h += '<label class="opt' + (REVIEWER && o.best ? " key-opt" : "") + '"><input type="radio" name="sc' + si + '" value="' + oi + '"> <span>' + esc(o.t) + "</span></label>"; });
       h += '<div class="q-actions"><button type="button" class="btn btn-2 sc-check">Check my choice</button></div><div class="fb" role="status" aria-live="polite"></div>';
-      h += lookupHtml(sc.lookup) + "</fieldset>";
+      h += lookupHtml(sc.lookup) + (sk ? "</div></div>" : "") + "</fieldset>";
     });
     var nextHref = m.quiz ? "#/quiz/" + m.id : (m.assignment ? "#/assignment/" + m.id : "#/module/" + m.id);
     h += '<div class="lesson-end"><button class="btn" id="scDone" ' + (done ? "" : "disabled") + ">" + (m.quiz ? "Continue to the module quiz" : "Continue") + '</button><p class="muted" id="scHint">' + (done ? "" : "Check a choice on every scenario to continue.") + "</p></div>";

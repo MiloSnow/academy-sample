@@ -26,7 +26,7 @@ window.KEY_TAKEAWAYS = {
   "points": [
    "The Core Certification Path runs from Module 0 to Module 8, then a capstone and the certification exam.",
    "Every lesson follows seven steps: hook, objectives, video, reading, apply, knowledge check, take it to work.",
-   "Knowledge checks are practice; quizzes (25%), assignments (20%), capstone (25%) and exam (30%) are graded.",
+   "Knowledge checks are practice; quizzes (30%), assignments (10%), capstone (20%) and exam (40%) are graded.",
    "Certification needs an overall grade of 80%+, a passed capstone and 80%+ on the exam.",
    "Your certification ID is valid for 2 years and is renewed through recertification."
   ],
