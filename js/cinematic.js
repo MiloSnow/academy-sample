@@ -12,6 +12,7 @@ const page = () => location.hash.replace(/^#\/?/, "").split("/")[0].split("?")[0
 const wide = matchMedia("(min-width: 901px)");
 const modIcons = ["flag", "compass", "brain", "accessibility", "pencil-ruler", "house", "presentation", "users-round", "chart-column"];
 const SEEN = "ctc-seen-welcome";
+let opening = !!(window.COURSE_CONFIG || {}).sample && /^#?$/.test(location.hash);   // the free sample always opens on Welcome
 let stop = null, toCoach = false, nav = null, foot = null, shade = null, lastLesson = "";
 // Line scenes: every dash is a GPU point that reads brightness (red) and a soft relief (green) from scenes.webp,
 // four 3:2 pictures stacked: 0 group session, 1 whiteboard, 2 coaching, 3 seal. "form" runs 0 (loose cloud) to 1 (picture).
@@ -164,6 +165,7 @@ function enhance() {
   if (stop) { stop(); stop = null; }
   let p = page() || "home";
   if (!/^(welcome|module|scenarios|guide|lesson|quiz|assignment|grades|certificate|capstone|exam|help)$/.test(p)) p = "home";
+  if (opening) { opening = false; if (p === "home") { try { localStorage.setItem(SEEN, "1"); } catch (e) {} location.replace("#/welcome"); return; } }
   if (p === "home") {
     const b = app.querySelector(".hero a.btn"); let seen = "1";
     try { seen = localStorage.getItem(SEEN); localStorage.setItem(SEEN, "1"); } catch (e) {}
